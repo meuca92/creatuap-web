@@ -1,0 +1,29 @@
+{
+  "name": "Gimnàs Força Vic",
+  "tagline": { "ca": "Entrenament, ioga i spinning", "es": "Entrenamiento, yoga y spinning" },
+  "adminPinHash": "7a5c4f6af070461220372fce94c28807372e381a7ed24651725c8f129fc6ae3e",
+  "logo": "🏋️",
+  "color": "#dc2626",
+  "cover": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=70",
+  "address": "Carrer del Progrés, 21 · Vic",
+  "languages": ["ca", "es"],
+  "demoSeed": true,
+  "rules": { "bookDays": 7, "cancelHours": 2, "needPaid": true },
+  "plans": [
+    { "id": "p1", "name": { "ca": "Quota bàsica (sala)", "es": "Cuota básica (sala)" }, "price": 29 },
+    { "id": "p2", "name": { "ca": "Quota completa (sala + classes)", "es": "Cuota completa (sala + clases)" }, "price": 45 },
+    { "id": "p3", "name": { "ca": "Jove (menys de 25 anys)", "es": "Joven (menos de 25 años)" }, "price": 25 }
+  ],
+  "classes": [
+    { "id": "k1", "name": { "ca": "Spinning", "es": "Spinning" }, "emoji": "🚴", "day": 1, "time": "07:30", "duration": 45, "capacity": 12, "coach": "Marc" },
+    { "id": "k2", "name": { "ca": "Ioga", "es": "Yoga" }, "emoji": "🧘", "day": 1, "time": "19:00", "duration": 60, "capacity": 15, "coach": "Laia" },
+    { "id": "k3", "name": { "ca": "Crossfit", "es": "Crossfit" }, "emoji": "🏋️", "day": 2, "time": "19:30", "duration": 60, "capacity": 10, "coach": "Marc" },
+    { "id": "k4", "name": { "ca": "Pilates", "es": "Pilates" }, "emoji": "🤸", "day": 3, "time": "10:00", "duration": 50, "capacity": 12, "coach": "Laia" },
+    { "id": "k5", "name": { "ca": "Spinning", "es": "Spinning" }, "emoji": "🚴", "day": 3, "time": "19:00", "duration": 45, "capacity": 12, "coach": "Marc" },
+    { "id": "k6", "name": { "ca": "Zumba", "es": "Zumba" }, "emoji": "💃", "day": 4, "time": "18:30", "duration": 50, "capacity": 20, "coach": "Núria" },
+    { "id": "k7", "name": { "ca": "Crossfit", "es": "Crossfit" }, "emoji": "🏋️", "day": 4, "time": "19:30", "duration": 60, "capacity": 10, "coach": "Marc" },
+    { "id": "k8", "name": { "ca": "Ioga", "es": "Yoga" }, "emoji": "🧘", "day": 5, "time": "09:00", "duration": 60, "capacity": 15, "coach": "Laia" },
+    { "id": "k9", "name": { "ca": "Funcional", "es": "Funcional" }, "emoji": "💪", "day": 6, "time": "10:30", "duration": 60, "capacity": 14, "coach": "Núria" },
+    { "id": "k10", "name": { "ca": "Spinning", "es": "Spinning" }, "emoji": "🚴", "day": 0, "time": "11:00", "duration": 45, "capacity": 12, "coach": "Marc" }
+  ]
+}

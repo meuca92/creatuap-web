@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assistent</title>
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f6f7f9; color: #111827; display: flex; flex-direction: column; }
+  header { color: #fff; padding: 14px 16px; }
+  header .wrap { max-width: 640px; margin: 0 auto; }
+  .hero { background: var(--brand, #7c3aed); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,.2); display: grid; place-items: center; font-size: 1.6rem; overflow: hidden; flex-shrink: 0; }
+  .logo img { width: 100%; height: 100%; object-fit: cover; }
+  h1 { font-size: 1.25rem; } header p { opacity: .9; font-size: .92rem; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .links a, .links span { color: #fff; text-decoration: none; background: rgba(255,255,255,.18); padding: 6px 12px; border-radius: 999px; font-size: .85rem; }
+  .langs { margin-left: auto; display: flex; gap: 4px; }
+  .langs button { border: 0; background: rgba(255,255,255,.18); color: #fff; padding: 5px 9px; border-radius: 999px; font-weight: 700; font-size: .75rem; cursor: pointer; text-transform: uppercase; }
+  .langs button.on { background: #fff; color: #111; }
+  main { flex: 1; min-height: 0; display: flex; }
+  #chat { flex: 1; min-height: 0; display: flex; }
+  #chat > div { flex: 1; }
+  .error { max-width: 520px; margin: 60px auto; text-align: center; padding: 20px; }
+  .error h2 { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div id="app" style="display:contents"><p class="error">…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="../shared/config.js?v=2f5516b"></script>
+<script src="../shared/remote.js?v=2f5516b"></script>
+<script src="../shared/bot.js?v=2f5516b"></script>
+<script>
+  // XatBot independent: la pàgina de xat del negoci (enllaç i QR). La mateixa finestreta es pot enganxar a la seva web.
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('c') || '';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tr = (v, l) => v && typeof v === 'object' ? (v[l] || v.ca || Object.values(v)[0] || '') : (v || '');
+  const $ = id => document.getElementById(id);
+  let client, lang = 'ca';
+
+  function setLang(l) { lang = l; render(); }   // (un "lang=" dins d'un onclick canviaria el lang del botó, no el de l'app)
+  function render() {
+    const c = client;
+    document.documentElement.lang = lang;
+    $('app').innerHTML = `<header ${Brand.hero(c)}><div class="wrap">
+        <div class="brand"><div class="logo">${c.logoImg ? `<img src="${esc(c.logoImg)}" alt="">` : esc(c.logo || '💬')}</div>
+          <div><h1>${esc(c.name)}</h1>${tr(c.tagline, lang) ? `<p>${esc(tr(c.tagline, lang))}</p>` : ''}</div>
+          ${(c.languages || []).length > 1 ? `<div class="langs">${c.languages.map(l => `<button class="${l === lang ? 'on' : ''}" onclick="setLang('${l}')">${l}</button>`).join('')}</div>` : ''}</div>
+        <div class="links">${c.phone ? `<a href="tel:${esc(String(c.phone).replace(/\s/g, ''))}">📞 ${esc(c.phone)}</a>` : ''}
+          ${c.address ? `<span>📍 ${esc(c.address)}</span>` : ''}${c.web ? `<a href="${esc(c.web)}" target="_blank" rel="noopener">🌐 Web</a>` : ''}</div>
+      </div></header>
+      <main><div id="chat"></div></main>`;
+    const old = document.getElementById('xatbot-host'); if (old) old.remove();
+    XatBot.mount({ slug, name: c.name, color: c.color, logo: c.logo, logoImg: c.logoImg, lang, full: true, into: $('chat') });
+  }
+
+  Remote.loadPublic(slug).then(c => {
+    client = c;
+    document.title = `${c.name} · Assistent`;
+    document.documentElement.style.setProperty('--brand', c.color);
+    document.querySelector('meta[name=theme-color]').content = c.color;
+    const langs = c.languages || ['ca'], nav = (navigator.language || 'ca').slice(0, 2);
+    lang = langs.includes(nav) ? nav : langs[0];
+    render();
+  }).catch(err => {
+    $('app').innerHTML = err && err.message === 'not_live'
+      ? `<div class="error"><h2>${esc(err.businessName || '')}</h2><p>L'assistent no està disponible ara mateix.</p></div>`
+      : "<div class=\"error\"><h2>No hem trobat aquesta pàgina</h2><p>Revisa l'enllaç que t'han passat.</p></div>";
+  });
+</script>
+</body>
+</html>

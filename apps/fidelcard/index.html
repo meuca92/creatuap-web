@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Targeta de punts</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<script src="../shared/manifest.js?v=2f5516b"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+<style>
+  :root { --brand: #0f766e; --bg: #f6faf9; --card: #ffffff; --text: #1c1917; --muted: #78716c; --border: #dde8e5; --radius: 16px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: 40px; }
+  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  .hero { background: var(--brand); color: #fff; padding: 22px 0 24px; }
+  .hero.has-cover { padding-top: 96px; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 1.7rem; overflow: hidden; flex-shrink: 0; }
+  .brand h1 { font-size: 1.35rem; line-height: 1.15; }
+  .brand p { opacity: .85; font-size: .9rem; }
+  .langs { display: flex; gap: 4px; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
+  .langs button { padding: 5px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; text-transform: uppercase; opacity: .75; }
+  .langs button.on { background: #fff; color: var(--brand); opacity: 1; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.18); padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 500; color: #fff; margin-top: 14px; }
+  h2.sec { font-size: 1.15rem; margin: 22px 0 10px; }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-top: 14px; }
+  .box h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .rule { display: flex; gap: 12px; align-items: center; }
+  .rule .big { font-size: 2.2rem; }
+  .rule b { display: block; font-size: 1.05rem; }
+  .rule small { color: var(--muted); }
+  label { display: block; font-size: .85rem; font-weight: 700; margin: 12px 0 6px; }
+  input { width: 100%; font: inherit; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+  input:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+  .note { font-size: .85rem; color: var(--muted); margin-top: 8px; }
+  .err { color: #b91c1c; font-size: .92rem; margin-top: 10px; }
+  .primary { width: 100%; background: var(--brand); color: #fff; padding: 16px; border-radius: 14px; font-weight: 700; font-size: 1rem; margin-top: 16px; }
+  .primary:disabled { opacity: .5; }
+  .ghost { width: 100%; padding: 14px; border-radius: 14px; font-weight: 700; border: 1px solid var(--border); background: var(--card); margin-top: 10px; }
+  .linkbtn { color: var(--muted); text-decoration: underline; font-size: .88rem; margin-top: 18px; display: block; text-align: center; width: 100%; }
+  /* La targeta */
+  /* La targeta (forma i fons: core.js → cardFace / cardBackground) i la barra fins al pròxim premi */
+  .progress { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin: 12px auto 0; max-width: 460px; }
+  .progress .bar { height: 10px; background: color-mix(in srgb, var(--brand) 15%, #fff); border-radius: 10px; overflow: hidden; margin-bottom: 6px; }
+  .progress .bar i { display: block; height: 100%; background: var(--brand); border-radius: 10px; transition: width .6s ease; }
+  .progress .next { font-size: .92rem; }
+  .qrbox { background: #fff; border-radius: 20px; padding: 16px; margin-top: 14px; text-align: center; border: 1px solid var(--border); }
+  .qrbox [data-qr] { display: inline-block; }
+  .qrbox canvas, .qrbox img { width: 200px !important; height: 200px !important; }
+  .qrbox p { color: var(--muted); font-size: .88rem; margin-top: 8px; }
+  .qrbox .code { font-weight: 800; letter-spacing: .08em; color: var(--text); }
+  .rw { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .rw:first-of-type { border-top: 0; }
+  .rw .em { font-size: 1.7rem; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--brand) 10%, #fff); display: grid; place-items: center; flex-shrink: 0; }
+  .rw .t { flex: 1; min-width: 0; }
+  .rw .t b { display: block; }
+  .rw .t small { color: var(--muted); }
+  .rw .st { font-size: .8rem; font-weight: 800; border-radius: 999px; padding: 4px 10px; white-space: nowrap; background: var(--bg); color: var(--muted); }
+  .rw .st.ok { background: #dcfce7; color: #166534; }
+  .cp { display: flex; gap: 12px; align-items: center; border: 2px dashed color-mix(in srgb, var(--brand) 45%, #fff); border-radius: 16px; padding: 12px 14px; margin-top: 10px; background: color-mix(in srgb, var(--brand) 5%, #fff); }
+  .cp .em { font-size: 1.8rem; }
+  .cp b { display: block; }
+  .cp small { color: var(--muted); }
+  .hist { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: .92rem; }
+  .hist:first-of-type { border-top: 0; }
+  .hist .d { font-weight: 800; white-space: nowrap; }
+  .hist .d.plus { color: #15803d; } .hist .d.minus { color: #b91c1c; }
+  .hist small { color: var(--muted); display: block; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: #1c1917; color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 700; z-index: 60; transition: transform .3s ease; max-width: 90vw; text-align: center; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 30px 0 10px; }
+  .error { padding: 60px 20px; text-align: center; }
+  .empty { text-align: center; color: var(--muted); padding: 14px 0 4px; font-size: .92rem; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="../shared/config.js?v=2f5516b"></script>
+<script src="../shared/remote.js?v=2f5516b"></script>
+<script src="core.js?v=2f5516b"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('c') || 'demo';
+  const UI = {
+    ca: { title: 'La teva targeta de punts', join: 'Fes-te la targeta', joinSub: 'És gratis i només cal el nom i el telèfon. Ensenya-la cada cop que vinguis i guanya premis.',
+      perVisit: n => `${n} ${n === 1 ? 'punt' : 'punts'} cada vegada que vens`, perEuro: n => n === 1 ? '1 punt per cada euro que gastes' : `${n} punts per cada euro que gastes`,
+      welcome: n => `🎁 De benvinguda, ja comences amb ${n} ${n === 1 ? 'punt' : 'punts'}.`, rewards: 'Premis', coupons: 'Els teus cupons', history: 'Últims moviments',
+      name: 'Nom i cognoms', phone: 'Telèfon', email: 'Correu (opcional)', create: 'Crear la meva targeta', privacy: 'Només el negoci veurà el teu nom i el teu telèfon. Pots esborrar la targeta quan vulguis.',
+      have: 'Ja tinc targeta', haveSub: "Des d'un altre mòbil: escriu el telèfon i el codi de 4 lletres de la targeta.", code: 'Codi de la targeta', find: 'Recuperar la meva targeta', back: 'Tornar',
+      fill: 'Posa el teu nom i un telèfon vàlid.', badMail: 'El correu no sembla correcte.', exists: "Ja hi ha una targeta amb aquest telèfon. Toca «Ja tinc targeta» i recupera-la amb el codi.", notFound: "No l'hem trobat. Revisa el telèfon i el codi.",
+      tooMany: 'Massa intents seguits. Torna-ho a provar més tard.', netErr: "No s'ha pogut connectar. Torna-ho a provar.", points: n => n === 1 ? 'punt' : 'punts',
+      showQR: 'Ensenya aquest QR a la caixa perquè et sumin els punts.', codeLbl: 'Codi', ready: 'Ja el pots demanar!', missing: n => `et falten ${n}`, allDone: '🎉 Ja pots demanar tots els premis!',
+      toNext: (n, r) => `Et falten <b>${n}</b> per a: ${r}`, noRewards: 'Aviat hi haurà premis.', noCoupons: 'Ara mateix no tens cap cupó.', noHist: 'Encara no hi ha moviments.',
+      once: "D'un sol ús", until: d => `Fins al ${d}`, gotPoints: n => `+${n} ${n === 1 ? 'punt' : 'punts'}! 🎉`, welcomeNote: 'Punts de benvinguda', reward: 'Premi', coupon: 'Cupó', visit: 'Visita',
+      del: 'Esborrar la meva targeta', delAsk: 'Segur que vols esborrar la targeta? Perdràs tots els punts i no es pot desfer.', deleted: 'Targeta esborrada.', saveTip: "💡 Desa aquesta pàgina a la pantalla d'inici i tindràs la targeta sempre a mà." },
+    es: { title: 'Tu tarjeta de puntos', join: 'Hazte la tarjeta', joinSub: 'Es gratis y solo necesitas el nombre y el teléfono. Enséñala cada vez que vengas y gana premios.',
+      perVisit: n => `${n} ${n === 1 ? 'punto' : 'puntos'} cada vez que vienes`, perEuro: n => n === 1 ? '1 punto por cada euro que gastas' : `${n} puntos por cada euro que gastas`,
+      welcome: n => `🎁 De bienvenida, ya empiezas con ${n} ${n === 1 ? 'punto' : 'puntos'}.`, rewards: 'Premios', coupons: 'Tus cupones', history: 'Últimos movimientos',
+      name: 'Nombre y apellidos', phone: 'Teléfono', email: 'Correo (opcional)', create: 'Crear mi tarjeta', privacy: 'Solo el negocio verá tu nombre y tu teléfono. Puedes borrar la tarjeta cuando quieras.',
+      have: 'Ya tengo tarjeta', haveSub: 'Desde otro móvil: escribe el teléfono y el código de 4 letras de la tarjeta.', code: 'Código de la tarjeta', find: 'Recuperar mi tarjeta', back: 'Volver',
+      fill: 'Pon tu nombre y un teléfono válido.', badMail: 'El correo no parece correcto.', exists: 'Ya hay una tarjeta con este teléfono. Toca «Ya tengo tarjeta» y recupérala con el código.', notFound: 'No la hemos encontrado. Revisa el teléfono y el código.',
+      tooMany: 'Demasiados intentos seguidos. Vuelve a probarlo más tarde.', netErr: 'No se ha podido conectar. Vuelve a probarlo.', points: n => n === 1 ? 'punto' : 'puntos',
+      showQR: 'Enseña este QR en caja para que te sumen los puntos.', codeLbl: 'Código', ready: '¡Ya lo puedes pedir!', missing: n => `te faltan ${n}`, allDone: '🎉 ¡Ya puedes pedir todos los premios!',
+      toNext: (n, r) => `Te faltan <b>${n}</b> para: ${r}`, noRewards: 'Pronto habrá premios.', noCoupons: 'Ahora mismo no tienes ningún cupón.', noHist: 'Todavía no hay movimientos.',
+      once: 'De un solo uso', until: d => `Hasta el ${d}`, gotPoints: n => `¡+${n} ${n === 1 ? 'punto' : 'puntos'}! 🎉`, welcomeNote: 'Puntos de bienvenida', reward: 'Premio', coupon: 'Cupón', visit: 'Visita',
+      del: 'Borrar mi tarjeta', delAsk: '¿Seguro que quieres borrar la tarjeta? Perderás todos los puntos y no se puede deshacer.', deleted: 'Tarjeta borrada.', saveTip: '💡 Guarda esta página en la pantalla de inicio y tendrás la tarjeta siempre a mano.' }
+  };
+  let client, lang = 'ca', view = 'join', card = null, msg = '', fdata = { name: '', phone: '', email: '', code: '' }, lastPoints = null;
+  const t = (k, ...a) => { const v = (UI[lang] || UI.ca)[k]; return typeof v === 'function' ? v(...a) : v; };
+  const $ = id => document.getElementById(id);
+  const locale = () => lang === 'es' ? 'es-ES' : 'ca-ES';
+  const validMail = m => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((m || '').trim());
+
+  function toast(text) { const el = $('toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600); }
+
+  function header() {
+    return `<header ${Brand.hero(client)}><div class="wrap">
+      <div class="hero-top"><div class="brand"><div class="logo">${Brand.logo(client)}</div><div><h1>${esc(client.name)}</h1><p>${esc(tr(client.tagline, lang))}</p></div></div>
+        ${client.languages && client.languages.length > 1 ? `<div class="langs">${client.languages.map(l => `<button class="${l === lang ? 'on' : ''}" onclick="setLang('${l}')">${l}</button>`).join('')}</div>` : ''}</div>
+      ${client.address ? `<span class="pill">📍 ${esc(client.address)}</span>` : ''}
+    </div></header>`;
+  }
+
+  function ruleText() {
+    const r = rules(client);
+    return r.mode === 'euro' ? t('perEuro', Number(r.perEuro) || 1) : t('perVisit', Number(r.perVisit) || 1);
+  }
+  function rewardsList(points) {
+    const list = activeRewards(client);
+    if (!list.length) return `<p class="empty">${t('noRewards')}</p>`;
+    return list.map(r => {
+      const ok = points != null && points >= r.points;
+      return `<div class="rw"><span class="em">${esc(r.emoji || '🎁')}</span><div class="t"><b>${esc(tr(r.name, lang))}</b><small>${r.points} ${t('points', r.points)}</small></div>
+        ${points == null ? '' : `<span class="st ${ok ? 'ok' : ''}">${ok ? t('ready') : t('missing', r.points - points)}</span>`}</div>`;
+    }).join('');
+  }
+
+  // ---------- Fer-se la targeta ----------
+  function viewJoin() {
+    const r = rules(client), welcome = Number(r.welcome) || 0;
+    return `<main class="wrap">
+      ${cardFace(client, { name: fdata.name.trim() || (lang === 'es' ? 'Tu nombre' : 'El teu nom'), points: welcome, num: 0 }, { lang })}
+      <div class="box"><div class="rule"><span class="big">⭐</span><div><b>${t('join')}</b><small>${t('joinSub')}</small></div></div>
+        <p style="margin-top:12px;font-weight:700">✅ ${esc(ruleText())}</p>${welcome ? `<p class="note" style="color:var(--text)">${t('welcome', welcome)}</p>` : ''}</div>
+      <div class="box"><h3>${t('rewards')}</h3>${rewardsList(null)}</div>
+      <form class="box" id="jf"><h3>${t('join')}</h3>
+        <label for="fn">${t('name')}</label><input id="fn" value="${esc(fdata.name)}" autocomplete="name" maxlength="60" oninput="fdata.name=this.value">
+        <label for="fp">${t('phone')}</label><input id="fp" type="tel" inputmode="tel" value="${esc(fdata.phone)}" autocomplete="tel" oninput="fdata.phone=this.value">
+        <label for="fe">${t('email')}</label><input id="fe" type="email" inputmode="email" value="${esc(fdata.email)}" autocomplete="email" maxlength="120" oninput="fdata.email=this.value">
+        ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+        <button class="primary" type="submit">${t('create')}</button>
+        <p class="note">🔒 ${t('privacy')}</p></form>
+      <button class="ghost" onclick="go('find')">${t('have')}</button></main>`;
+  }
+  async function doJoin(e) {
+    e.preventDefault();
+    if (fdata.name.trim().length < 2 || normPhone(fdata.phone).length < 6) { msg = t('fill'); return render(); }
+    if (fdata.email.trim() && !validMail(fdata.email)) { msg = t('badMail'); return render(); }
+    const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+    let r;
+    try { r = await Store.join(slug, fdata.name.trim(), fdata.phone.trim(), fdata.email.trim()); }
+    catch (err) { r = { error: /too_many|busy/.test(err.message) ? 'tooMany' : 'netErr' }; }
+    if (r.error) { msg = t({ exists: 'exists', tooMany: 'tooMany', netErr: 'netErr' }[r.error] || 'netErr'); return render(); }
+    card = r.card; lastPoints = card.points; go('card');
+    if (card.points) toast(t('gotPoints', card.points));
+  }
+
+  // ---------- Recuperar-la des d'un altre mòbil ----------
+  function viewFind() {
+    return `<main class="wrap"><form class="box" id="ff"><h3>${t('have')}</h3><p class="note">${t('haveSub')}</p>
+      <label for="qp">${t('phone')}</label><input id="qp" type="tel" inputmode="tel" value="${esc(fdata.phone)}" oninput="fdata.phone=this.value">
+      <label for="qc">${t('code')}</label><input id="qc" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(fdata.code)}" oninput="fdata.code=this.value" style="text-transform:uppercase">
+      ${msg ? `<p class="err">${esc(msg)}</p>` : ''}<button class="primary" type="submit">${t('find')}</button></form>
+      <button class="ghost" onclick="go('join')">← ${t('back')}</button></main>`;
+  }
+  async function doFind(e) {
+    e.preventDefault();
+    let found = null;
+    try { found = await Store.find(slug, fdata.phone, fdata.code); }
+    catch (err) { msg = /too_many/.test(err.message) ? t('tooMany') : t('netErr'); return render(); }
+    if (!found) { msg = t('notFound'); return render(); }
+    card = found; lastPoints = card.points; go('card');
+  }
+
+  // ---------- La targeta ----------
+  function viewCard() {
+    const pts = card.points || 0, nx = nextReward(client, card), list = activeRewards(client);
+    const prev = list.filter(r => r.points <= pts).pop();
+    const from = prev ? prev.points : 0, pct = nx ? Math.max(4, Math.min(100, Math.round((pts - Math.min(from, pts)) / Math.max(1, nx.points - Math.min(from, pts)) * 100))) : 100;
+    const cps = couponsFor(client, card);
+    const fmt = ts => new Date(ts).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+    const hist = (card.log || []).slice(-8).reverse();
+    const what = h => h.note === 'welcome' ? t('welcomeNote') : h.reward ? `🎁 ${t('reward')}: ${esc(h.note || '')}` : h.coupon ? `🏷️ ${t('coupon')}: ${esc(h.note || '')}` : esc(h.note || t('visit')) + (h.amount ? ` · ${fmtPrice(h.amount)}` : '');
+    return `<main class="wrap">
+      ${cardFace(client, card, { id: 'fcard', lang })}
+      ${list.length ? `<div class="progress"><div class="bar"><i style="width:${pct}%"></i></div><div class="next">${nx ? t('toNext', nx.points - pts, `${esc(nx.emoji || '🎁')} ${esc(tr(nx.name, lang))}`) : t('allDone')}</div></div>` : ''}
+      <div class="qrbox"><div data-qr="${esc(qrText(card))}"></div><p>${t('showQR')}</p><p>#${esc(card.num)} · ${t('codeLbl')}: <span class="code">${esc(card.code || '')}</span></p></div>
+      <p class="note" style="text-align:center">✅ ${esc(ruleText())}</p>
+      <h2 class="sec">🎁 ${t('rewards')}</h2><div class="box" style="margin-top:0">${rewardsList(pts)}</div>
+      <h2 class="sec">🏷️ ${t('coupons')}</h2>${cps.length ? cps.map(cp => `<div class="cp"><span class="em">${esc(cp.emoji || '🏷️')}</span><div><b>${esc(tr(cp.title, lang))}</b>
+        <small>${esc(tr(cp.desc, lang))}${cp.until ? ' · ' + esc(t('until', new Date(cp.until + 'T12:00').toLocaleDateString(locale(), { day: 'numeric', month: 'long' }))) : ''}${cp.once !== false ? ' · ' + t('once') : ''}</small></div></div>`).join('') : `<p class="empty">${t('noCoupons')}</p>`}
+      <h2 class="sec">🕒 ${t('history')}</h2><div class="box" style="margin-top:0">${hist.length ? hist.map(h => `<div class="hist"><span>${what(h)}<small>${fmt(h.at)}</small></span>
+        <span class="d ${h.d > 0 ? 'plus' : h.d < 0 ? 'minus' : ''}">${h.d > 0 ? '+' + h.d : h.d < 0 ? h.d : '✓'}</span></div>`).join('') : `<p class="empty">${t('noHist')}</p>`}</div>
+      <p class="note" style="text-align:center;margin-top:16px">${t('saveTip')}</p>
+      <button class="linkbtn" onclick="leave()">${t('del')}</button></main>`;
+  }
+  async function leave() {
+    if (!confirm(t('delAsk'))) return;
+    try { await Store.leave(slug); } catch (_) { return toast(t('netErr')); }
+    card = null; toast(t('deleted')); go('join');
+  }
+  function drawQRs() {
+    document.querySelectorAll('[data-qr]').forEach(el => {
+      if (el.dataset.done || !window.QRCode) return; el.dataset.done = 1;
+      new QRCode(el, { text: el.dataset.qr, width: 400, height: 400, colorDark: '#000', colorLight: '#fff', correctLevel: QRCode.CorrectLevel.M });
+    });
+  }
+
+  function go(v) { view = v; msg = ''; render(); window.scrollTo({ top: 0 }); }
+  function setLang(l) { lang = l; render(); }   // (un "lang=" dins d'un onclick canviaria el lang del botó, no el de l'app)
+  function render() {
+    document.documentElement.lang = lang;
+    $('app').innerHTML = header() + ({ join: viewJoin, find: viewFind, card: viewCard }[view] || viewJoin)() + `<footer>${esc(client.name)} · FidelCard by CreaTuApp</footer>`;
+    if ($('jf')) $('jf').onsubmit = doJoin;
+    if ($('ff')) $('ff').onsubmit = doFind;
+    drawQRs();
+  }
+
+  // Mentre la targeta està oberta, es refresca sola: quan a la caixa sumen punts, el client ho veu al moment.
+  async function refresh() {
+    if (view !== 'card' || document.hidden) return;
+    const c = await Store.myCard(slug).catch(() => undefined);
+    if (c === undefined) return;
+    if (!c) { card = null; return go('join'); }
+    const before = card ? JSON.stringify(card) : '';
+    card = c;
+    if (JSON.stringify(c) !== before) {
+      const gained = lastPoints != null ? c.points - lastPoints : 0;
+      lastPoints = c.points; render();
+      if (gained > 0) { toast(t('gotPoints', gained)); const f = $('fcard'); if (f) f.classList.add('bump'); if (navigator.vibrate) navigator.vibrate(60); }
+    }
+  }
+
+  Store.loadClient(slug).then(async c => {
+    client = c;
+    if (Store.remote) Brand.homeScreen(c, false);
+    document.title = `${c.name} · ${UI.ca.title}`;
+    document.documentElement.style.setProperty('--brand', c.color);
+    document.querySelector('meta[name=theme-color]').content = c.color;
+    lang = (c.languages || ['ca']).includes((navigator.language || 'ca').slice(0, 2)) ? navigator.language.slice(0, 2) : (c.languages || ['ca'])[0];
+    card = await Store.myCard(slug).catch(() => null);
+    if (card) { view = 'card'; lastPoints = card.points; } else Store.setMine(slug, null);
+    render();
+    setInterval(refresh, Store.remote ? 6000 : 2000);
+    document.addEventListener('visibilitychange', refresh);
+    Store.onChange(refresh);
+  }).catch(err => {
+    $('app').innerHTML = err && err.message === 'not_live'
+      ? `<div class="error"><h2>${esc(err.businessName || '')}</h2><p>La targeta de punts no està disponible ara mateix.</p></div>`
+      : "<div class=\"error\"><h2>No hem trobat aquesta pàgina</h2><p>Revisa l'enllaç que t'han passat.</p></div>";
+  });
+</script>
+</body>
+</html>

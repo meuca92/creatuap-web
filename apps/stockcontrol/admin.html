@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panell · StockControl</title>
+<meta name="theme-color" content="#475569">
+<link rel="manifest" href="manifest-admin.json">
+<script src="../shared/manifest.js?v=2f5516b"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/panel.css?v=2f5516b">
+<style>
+  :root { --brand: #475569; }
+  .scanbtn { width: 100%; padding: 20px; border-radius: 18px; background: var(--brand); color: #fff; font-weight: 800; font-size: 1.2rem; box-shadow: 0 10px 26px rgba(0,0,0,.15); }
+  .search { display: flex; gap: 8px; margin-top: 12px; }
+  .search input { flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; padding: 14px; border: 2px solid var(--border); border-radius: 14px; }
+  .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 6px; }
+  .sum button { background: #fff; border: 2px solid var(--border); border-radius: 16px; padding: 10px 8px; text-align: center; }
+  .sum button.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, #fff); }
+  .sum b { display: block; font-size: 1.5rem; line-height: 1.1; }
+  .sum small { color: var(--muted); font-weight: 700; font-size: .78rem; }
+  .sum .low b { color: #b45309; } .sum .out b { color: #b91c1c; }
+  .row { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-top: 8px; }
+  .row .t { flex: 1; min-width: 0; cursor: pointer; }
+  .row .t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .t small { color: var(--muted); }
+  .qty { font-weight: 800; font-size: 1.1rem; min-width: 64px; text-align: center; padding: 6px 8px; border-radius: 10px; background: #f1f5f9; white-space: nowrap; }
+  .qty.low { background: #fef3c7; color: #92400e; } .qty.out { background: #fee2e2; color: #991b1b; }
+  .pm { width: 40px; height: 40px; border-radius: 12px; font-size: 1.3rem; font-weight: 800; background: #f1f5f9; flex-shrink: 0; }
+  .pm.plus { background: var(--brand); color: #fff; }
+  .big { text-align: center; margin: 8px 0 4px; }
+  .big b { font-size: 3rem; line-height: 1; }
+  .big small { display: block; color: var(--muted); font-weight: 700; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .steps button { padding: 14px 6px; border-radius: 14px; font-weight: 800; font-size: 1.1rem; background: #f1f5f9; }
+  .steps button.plus { background: color-mix(in srgb, var(--brand) 15%, #fff); color: #0f172a; }
+  .inline { display: flex; gap: 8px; margin-top: 10px; }
+  .inline input, .inline select, .p-modal .fld input, .p-modal .fld select { flex: 1; min-width: 0; font: inherit; font-size: 1.05rem; padding: 12px; border: 2px solid var(--border); border-radius: 12px; background: #fff; width: 100%; }
+  .inline button { padding: 0 16px; border-radius: 12px; background: var(--brand); color: #fff; font-weight: 800; }
+  .fld { margin-top: 10px; }
+  .fld label { display: block; font-weight: 700; font-size: .88rem; margin-bottom: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mv { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: .93rem; }
+  .mv small { color: var(--muted); display: block; }
+  .mv .d { font-weight: 800; white-space: nowrap; } .mv .d.plus { color: #15803d; } .mv .d.minus { color: #b91c1c; }
+  .box { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-top: 12px; }
+  .box h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .line { display: grid; grid-template-columns: 28px 1fr 90px; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+  .line input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--brand); }
+  .line input[type=number] { width: 100%; font: inherit; padding: 8px; border: 2px solid var(--border); border-radius: 10px; }
+  .line small { color: var(--muted); display: block; }
+  .ord { border-top: 1px solid var(--border); padding: 10px 0; }
+  .ord .h { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .pill { font-size: .75rem; font-weight: 800; border-radius: 999px; padding: 3px 9px; background: #f1f5f9; }
+  .pill.sent { background: #dbeafe; color: #1e40af; } .pill.ok { background: #dcfce7; color: #166534; } .pill.no { background: #f1f5f9; color: #64748b; }
+  .chips2 { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .chips2 button { padding: 8px 12px; border-radius: 999px; border: 2px solid var(--border); background: #fff; font-weight: 700; font-size: .88rem; }
+  .chips2 button.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, #fff); }
+  .scanner video { width: 100%; border-radius: 16px; background: #000; aspect-ratio: 4/3; object-fit: cover; }
+  .scanner .frame { position: relative; }
+  .scanner .frame::after { content: ''; position: absolute; left: 10%; right: 10%; top: 32%; bottom: 32%; border: 4px solid rgba(255,255,255,.85); border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,.25); }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body class="locked">
+<header class="p-top"><div class="wrap">
+  <div class="p-brand"><div class="p-logo" id="logo">📦</div><div><b id="bname">…</b><small>Panell d'estoc</small></div></div>
+  <div class="p-actions">
+    <button id="reset-demo" class="hide-m" hidden onclick="resetDemo()">Reiniciar demo</button>
+    <button onclick="Panel.logout('stockcontrol', slug)" aria-label="Tancar el panell">🔒</button>
+  </div>
+</div></header>
+<main class="wrap" id="main"></main>
+<nav class="p-tabbar" id="tabbar">
+  <button data-tab="estoc" class="on"><span>📦</span>Estoc</button>
+  <button data-tab="comprar"><span>🛒</span>Comprar<i class="dot" id="dot" hidden></i></button>
+  <button data-tab="moviments"><span>🧾</span>Moviments</button>
+  <button data-tab="productes"><span>⚙️</span>Productes</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="../shared/config.js?v=2f5516b"></script>
+<script src="../shared/remote.js?v=2f5516b"></script>
+<script src="core.js?v=2f5516b"></script>
+<script src="../shared/panel.js?v=2f5516b"></script>
+<script>
+  const slug = new URLSearchParams(location.search).get('c') || 'demo';
+  let client, tab = 'estoc', searchTxt = '', view = 'all', mvRange = 'week', busy = false;
+  const $ = id => document.getElementById(id);
+  const S = () => Store.get();
+  const itemBy = id => S().items.find(x => x.id === id);
+  const supBy = id => S().suppliers.find(x => x.id === id);
+  const when = ts => new Date(ts).toLocaleString('ca-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const ERR = { no_item: 'Aquest producte ja no existeix.', bad_qty: 'Quantitat no vàlida.', done: 'Aquesta comanda ja estava tancada.', forbidden: 'No tens permís.', too_big: "L'inventari és massa gran." };
+  const errMsg = e => { const k = Object.keys(ERR).find(k => String(e && e.message).includes(k)); return k ? ERR[k] : "⚠️ No s'ha pogut desar. Revisa la connexió."; };
+  async function act(promise, okMsg) {
+    if (busy) return; busy = true;
+    try { await promise; if (okMsg) Panel.toast(okMsg); } catch (e) { Panel.toast(errMsg(e)); }
+    busy = false; render();
+  }
+
+  // ---------- Estoc ----------
+  function viewEstoc() {
+    const items = S().items, low = items.filter(x => isLow(x) && !isOut(x)), out = items.filter(isOut);
+    const value = items.reduce((s, x) => s + (Number(x.cost) || 0) * Math.max(0, Number(x.stock) || 0), 0);
+    const qq = searchTxt.trim().toLowerCase();
+    let list = view === 'low' ? items.filter(isLow) : view === 'out' ? out : items;
+    if (qq) list = list.filter(x => (x.name || '').toLowerCase().includes(qq) || (x.barcode || '').includes(qq) || (x.cat || '').toLowerCase().includes(qq));
+    list = list.slice().sort((a, b) => (isOut(b) - isOut(a)) || (isLow(b) - isLow(a)) || a.name.localeCompare(b.name, 'ca'));
+    return `${Panel.trialBanner(Store.biz)}
+      <button class="scanbtn" onclick="openScanner(onScan)">📷 Escanejar codi de barres</button>
+      <form class="search" onsubmit="event.preventDefault();searchEnter()"><input id="q" placeholder="Buscar producte o codi (també amb lector)" autocomplete="off" value="${esc(searchTxt)}" oninput="searchTxt=this.value;$('list').innerHTML=rows()"></form>
+      <div class="sum"><button class="${view === 'all' ? 'on' : ''}" onclick="view='all';render()"><b>${items.length}</b><small>productes</small></button>
+        <button class="low ${view === 'low' ? 'on' : ''}" onclick="view='low';render()"><b>${low.length + out.length}</b><small>poc estoc</small></button>
+        <button class="out ${view === 'out' ? 'on' : ''}" onclick="view='out';render()"><b>${out.length}</b><small>esgotats</small></button></div>
+      ${value ? `<p class="sub" style="margin:4px 0 0">Valor de l'estoc (a preu de cost): <b>${fmtPrice(value)}</b></p>` : ''}
+      <div id="list">${rows(list)}</div>`;
+  }
+  function rows(list) {
+    if (!list) { const qq = searchTxt.trim().toLowerCase(); list = S().items.filter(x => (view !== 'low' || isLow(x)) && (view !== 'out' || isOut(x)) && (!qq || (x.name || '').toLowerCase().includes(qq) || (x.barcode || '').includes(qq) || (x.cat || '').toLowerCase().includes(qq))).sort((a, b) => (isOut(b) - isOut(a)) || (isLow(b) - isLow(a)) || a.name.localeCompare(b.name, 'ca')); }
+    if (!S().items.length) return `<div class="empty"><span>📦</span>Encara no hi ha cap producte. Afegeix-los a «Productes».</div>`;
+    if (!list.length) return `<div class="empty"><span>🔍</span>Cap producte amb aquesta cerca.</div>`;
+    return list.map(x => `<div class="row"><div class="t" onclick="openItem('${x.id}')"><b>${esc(x.name)}</b><small>${esc(x.cat || '')}${x.min ? ` · mínim ${fmtQty(x.min)}` : ''}</small></div>
+      <button class="pm" onclick="quick('${x.id}',-1)" aria-label="Treure 1">−</button><span class="qty ${isOut(x) ? 'out' : isLow(x) ? 'low' : ''}">${fmtQty(x.stock)} ${esc(x.unit || '')}</span><button class="pm plus" onclick="quick('${x.id}',1)" aria-label="Afegir 1">+</button></div>`).join('');
+  }
+  function quick(id, d) { act(Store.move(id, d, d > 0 ? 'Entrada' : 'Sortida')); }
+  function searchEnter() {
+    const code = searchTxt.trim(); if (!code) return;
+    const hit = S().items.find(x => x.barcode && x.barcode === code);
+    if (hit) { searchTxt = ''; openItem(hit.id); render(); return; }
+    if (/^\d{6,14}$/.test(code)) { searchTxt = ''; render(); return unknownCode(code); }
+  }
+  function onScan(code) {
+    const hit = S().items.find(x => x.barcode && x.barcode === code);
+    if (hit) { Panel.beep(); return openItem(hit.id); }
+    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    unknownCode(code);
+  }
+  function unknownCode(code) {
+    window.__code = code;
+    Panel.modal(`<h3>Codi nou: ${esc(code)}</h3><p>No és de cap producte. Què vols fer?</p>
+      <div class="p-row" style="flex-direction:column;gap:8px"><button class="p-btn main" onclick="Panel.closeModal();editItem(null,__code)">＋ Crear un producte amb aquest codi</button>
+      ${S().items.length ? `<div class="inline" style="margin:0"><select id="assign">${S().items.filter(x => !x.barcode).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button onclick="assignCode()">Assignar</button></div>
+      <small class="muted">O assigna'l a un producte que encara no té codi.</small>` : ''}
+      <button class="p-btn sec" onclick="Panel.closeModal()">Tornar</button></div>`);
+  }
+  function assignCode() {
+    const id = $('assign') && $('assign').value; if (!id) return;
+    const items = S().items.map(x => x.id === id ? { ...x, barcode: __code } : x);
+    Panel.closeModal(); act(Store.save(items, S().suppliers), '✓ Codi assignat');
+  }
+
+  // Fitxa d'un producte: sumar, restar, recompte i últims moviments.
+  function openItem(id) {
+    const x = itemBy(id); if (!x) return;
+    const sup = supBy(x.supplierId), mv = S().moves.filter(m => m.item === id).slice(-5).reverse();
+    window.__item = id;
+    Panel.modal(`<h3>${esc(x.name)}</h3><p class="muted" style="margin:0">${esc(x.cat || '')}${x.barcode ? ` · codi ${esc(x.barcode)}` : ''}</p>
+      <div class="big"><b class="${isOut(x) ? 'muted' : ''}">${fmtQty(x.stock)}</b><small>${esc(x.unit || 'u.')} ${x.min ? `· mínim ${fmtQty(x.min)}` : ''}</small></div>
+      <div class="steps"><button onclick="mv(-5)">−5</button><button onclick="mv(-1)">−1</button><button class="plus" onclick="mv(1)">+1</button><button class="plus" onclick="mv(5)">+5</button></div>
+      <div class="inline"><input id="mq" type="number" inputmode="decimal" step="any" min="0" placeholder="Quantitat"><button onclick="mvQ(1)">Entrada</button><button style="background:#b91c1c" onclick="mvQ(-1)">Sortida</button></div>
+      <div class="inline"><input id="cq" type="number" inputmode="decimal" step="any" min="0" placeholder="Recompte: n'hi ha…"><button style="background:#0f172a" onclick="doCount()">Recompte</button></div>
+      <p class="sub" style="margin-top:10px">${sup ? `🚚 ${esc(sup.name)}` : 'Sense proveïdor'}${x.cost != null ? ` · cost ${fmtPrice(x.cost)}` : ''}</p>
+      ${mv.length ? mv.map(m => `<div class="mv"><span>${esc(m.reason || (m.d > 0 ? 'Entrada' : 'Sortida'))}<small>${when(m.at)}${m.by ? ' · ' + esc(m.by) : ''}</small></span><span class="d ${m.d > 0 ? 'plus' : 'minus'}">${m.d > 0 ? '+' : ''}${fmtQty(m.d)}</span></div>`).join('') : ''}
+      <div class="p-row"><button class="p-btn sec" onclick="Panel.closeModal()">Tancar</button><button class="p-btn sec" onclick="Panel.closeModal();editItem('${id}')">✏️ Editar</button></div>`);
+  }
+  async function mv(d) { await act(Store.move(__item, d, d > 0 ? 'Entrada' : 'Sortida')); openItem(__item); }
+  async function mvQ(sign) {
+    const n = parseFloat(String($('mq').value).replace(',', '.'));
+    if (!(n > 0)) return Panel.toast('Escriu la quantitat.');
+    await act(Store.move(__item, sign * n, sign > 0 ? 'Entrada' : 'Sortida')); openItem(__item);
+  }
+  async function doCount() {
+    const n = parseFloat(String($('cq').value).replace(',', '.'));
+    if (!(n >= 0)) return Panel.toast('Escriu quantes unitats hi ha.');
+    await act(Store.count(__item, n), '✓ Recompte desat'); openItem(__item);
+  }
+
+  // ---------- Lector de codis (càmera) ----------
+  // BarcodeDetector (Chrome a Android) o, si no n'hi ha (iPhone), la llibreria ZXing carregada només quan cal.
+  let stream = null, scanning = false, zxReader = null;
+  function loadZXing() {
+    if (window.ZXing) return Promise.resolve();
+    return new Promise((ok, ko) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+      s.integrity = 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB'; s.crossOrigin = 'anonymous';
+      s.onload = ok; s.onerror = ko; document.head.appendChild(s);
+    });
+  }
+  async function openScanner(onCode) {
+    Panel.modal(`<div class="scanner"><h3>📷 Apunta al codi de barres</h3><div class="frame"><video id="cam" playsinline muted></video></div>
+      <p id="scanmsg" style="margin-top:8px">Obrint la càmera…</p><div class="p-row"><button class="p-btn sec" onclick="closeScanner()">Tancar</button></div></div>`);
+    const done = code => { closeScanner(); onCode(String(code).trim()); };
+    try {
+      if ('BarcodeDetector' in window) {
+        const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'] });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        const v = $('cam'); v.srcObject = stream; await v.play(); scanning = true; $('scanmsg').textContent = 'Posa el codi dins del requadre.';
+        const loop = async () => {
+          if (!scanning) return;
+          try { const r = await det.detect(v); if (r && r[0] && r[0].rawValue) return done(r[0].rawValue); } catch (_) {}
+          setTimeout(loop, 180);
+        };
+        loop();
+      } else {
+        $('scanmsg').textContent = 'Preparant el lector…';
+        await loadZXing();
+        zxReader = new ZXing.BrowserMultiFormatReader();
+        scanning = true;
+        await zxReader.decodeFromConstraints({ video: { facingMode: 'environment' } }, 'cam', res => { if (res && scanning) done(res.getText()); });
+        if ($('scanmsg')) $('scanmsg').textContent = 'Posa el codi dins del requadre.';
+      }
+    } catch (_) { if ($('scanmsg')) $('scanmsg').textContent = 'No es pot obrir la càmera. Dona permís a la càmera o escriu el codi al cercador.'; }
+  }
+  function closeScanner() {
+    scanning = false;
+    if (zxReader) { try { zxReader.reset(); } catch (_) {} zxReader = null; }
+    if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+    Panel.closeModal();
+  }
+
+  // ---------- Comprar ----------
+  let pick = {};   // seleccions de la comanda: { itemId: qty }
+  function viewComprar() {
+    const s = S(), low = s.items.filter(isLow);
+    const groups = new Map();
+    low.forEach(x => { const k = x.supplierId || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+    const pend = s.orders.filter(o => o.status === 'enviada').reverse(), past = s.orders.filter(o => o.status !== 'enviada').reverse().slice(0, 8);
+    return `${Panel.trialBanner(Store.biz)}<h2>Comprar</h2><p class="sub">Els productes que estan al mínim o per sota, agrupats per proveïdor.</p>
+      ${low.length ? [...groups].map(([sid, list]) => { const sup = supBy(sid);
+        return `<div class="box"><h3>🚚 ${esc(sup ? sup.name : 'Sense proveïdor')}</h3>
+          ${list.map(x => { const v = pick[x.id] ?? suggestQty(x), onOrder = pend.find(o => o.lines.some(l => l.item === x.id));
+            const checked = pick[x.id] === undefined ? !onOrder : pick[x.id] > 0;
+            return `<label class="line"><input type="checkbox" data-sup="${sid}" data-item="${x.id}" ${checked ? 'checked' : ''} onchange="pick['${x.id}']=this.checked?${v}:0">
+            <span><b>${esc(x.name)}</b><small>en queden ${fmtQty(x.stock)} · mínim ${fmtQty(x.min)}${onOrder ? ` · <b style="color:#1e40af">ja demanat (#${onOrder.num})</b>` : ''}</small></span>
+            <input type="number" min="0" step="any" value="${v}" aria-label="Quantitat" oninput="pick['${x.id}']=parseFloat(this.value)||0"></label>`; }).join('')}
+          <button class="p-btn main" style="width:100%;margin-top:10px" onclick="makeOrder('${sid}')">Fer la comanda${sup ? ' a ' + esc(sup.name) : ''}</button></div>`; }).join('')
+        : `<div class="empty"><span>✅</span>Tot està per sobre del mínim. No cal comprar res.</div>`}
+      ${pend.length ? `<h2 style="margin-top:20px">Comandes enviades</h2>${pend.map(orderHTML).join('')}` : ''}
+      ${past.length ? `<h2 style="margin-top:20px">Anteriors</h2>${past.map(orderHTML).join('')}` : ''}`;
+  }
+  function orderHTML(o) {
+    const sup = supBy(o.supplierId);
+    return `<div class="box ord"><div class="h"><b>#${o.num} · ${esc(sup ? sup.name : 'Sense proveïdor')}</b><span class="pill ${o.status === 'enviada' ? 'sent' : o.status === 'rebuda' ? 'ok' : 'no'}">${o.status === 'enviada' ? 'Enviada' : o.status === 'rebuda' ? 'Rebuda' : 'Cancel·lada'}</span></div>
+      <small class="muted">${when(o.at)}${o.receivedAt ? ' · rebuda ' + when(o.receivedAt) : ''}</small>
+      <div style="margin-top:6px">${o.lines.map(l => `<div>${fmtQty(l.qty)} ${esc(l.unit || '')} · ${esc(l.name)}</div>`).join('')}</div>
+      ${o.status === 'enviada' ? `<div class="p-row"><button class="p-btn sec" onclick="cancelOrder('${o.id}')">Cancel·lar</button><button class="p-btn sec" onclick="sendOrder('${o.id}')">📤 Tornar a enviar</button><button class="p-btn main" onclick="receive('${o.id}')">📥 Rebuda</button></div>` : ''}</div>`;
+  }
+  async function makeOrder(sid) {
+    const lines = [...document.querySelectorAll(`input[type=checkbox][data-sup="${sid}"]`)].filter(c => c.checked).map(c => {
+      const x = itemBy(c.dataset.item); return { item: x.id, qty: pick[x.id] || suggestQty(x) }; }).filter(l => l.qty > 0);
+    if (!lines.length) return Panel.toast('Tria algun producte.');
+    try { await Store.order(sid, lines); } catch (e) { return Panel.toast(errMsg(e)); }
+    pick = {}; render();
+    const o = S().orders[S().orders.length - 1];
+    sendOrder(o.id, true);
+  }
+  // Missatge per al proveïdor: s'obre WhatsApp o el correu amb la comanda escrita.
+  function orderText(o) {
+    const sup = supBy(o.supplierId);
+    return `Hola${sup ? ' ' + sup.name : ''}! Som ${client.name}. Us volíem fer aquesta comanda (#${o.num}):\n` +
+      o.lines.map(l => `- ${fmtQty(l.qty)} ${l.unit || ''} ${l.name}`).join('\n') + `\n\nGràcies!`;
+  }
+  function waPhone(p) { let d = String(p || '').replace(/\D/g, ''); if (d.length === 9 && /^[6789]/.test(d)) d = '34' + d; return d; }
+  function sendOrder(id, fresh) {
+    const o = S().orders.find(x => x.id === id), sup = supBy(o.supplierId), txt = orderText(o);
+    window.__otxt = txt;
+    Panel.modal(`<h3>${fresh ? '✓ Comanda #' + o.num + ' feta' : 'Enviar la comanda #' + o.num}</h3><p>Envia-la al proveïdor:</p>
+      <pre style="white-space:pre-wrap;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px;font:inherit;font-size:.9rem">${esc(txt)}</pre>
+      <div class="p-row" style="flex-wrap:wrap">${sup && sup.phone ? `<a class="p-btn main" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${waPhone(sup.phone)}?text=${encodeURIComponent(txt)}">💬 WhatsApp</a>` : ''}
+        ${sup && sup.email ? `<a class="p-btn main" style="text-decoration:none;text-align:center" href="mailto:${encodeURIComponent(sup.email)}?subject=${encodeURIComponent('Comanda #' + o.num + ' · ' + client.name)}&body=${encodeURIComponent(txt)}">✉️ Correu</a>` : ''}
+        <button class="p-btn sec" onclick="navigator.clipboard&&navigator.clipboard.writeText(__otxt).then(()=>Panel.toast('Copiat'))">Copiar</button><button class="p-btn sec" onclick="Panel.closeModal()">Tancar</button></div>
+      ${!sup || (!sup.phone && !sup.email) ? '<p class="sub">Posa el telèfon o el correu del proveïdor a «Productes» i el podràs enviar amb un toc.</p>' : ''}`);
+  }
+  function receive(id) {
+    const o = S().orders.find(x => x.id === id);
+    Panel.modal(`<h3>📥 Comanda #${o.num} rebuda</h3><p>Corregeix les quantitats si n'ha arribat una altra quantitat. Entraran a l'estoc.</p>
+      ${o.lines.map(l => `<div class="line" style="grid-template-columns:1fr 100px"><span><b>${esc(l.name)}</b><small>demanat ${fmtQty(l.qty)} ${esc(l.unit || '')}</small></span><input type="number" min="0" step="any" value="${l.qty}" data-rcv="${l.item}"></div>`).join('')}
+      <div class="p-row"><button class="p-btn sec" onclick="Panel.closeModal()">Tornar</button><button class="p-btn main" onclick="doReceive('${id}')">Entrar a l'estoc</button></div>`);
+  }
+  function doReceive(id) {
+    const qty = {}; document.querySelectorAll('[data-rcv]').forEach(i => { qty[i.dataset.rcv] = parseFloat(i.value) || 0; });
+    Panel.closeModal(); act(Store.receive(id, qty), '📥 Estoc actualitzat');
+  }
+  function cancelOrder(id) { Panel.ask('Cancel·lar la comanda?', "No entrarà res a l'estoc.", 'Sí, cancel·lar', () => act(Store.cancel(id), 'Comanda cancel·lada')); }
+
+  // ---------- Moviments ----------
+  function viewMoviments() {
+    const since = mvRange === 'today' ? new Date().setHours(0, 0, 0, 0) : mvRange === 'week' ? Date.now() - 7 * 864e5 : 0;
+    const list = S().moves.filter(m => m.at >= since).slice().reverse();
+    const inn = list.filter(m => m.d > 0).length, outn = list.filter(m => m.d < 0).length;
+    return `${Panel.trialBanner(Store.biz)}<h2>Moviments</h2><p class="sub">Tot el que ha entrat i sortit.</p>
+      <div class="chips2">${[['today', 'Avui'], ['week', '7 dies'], ['all', 'Tot']].map(([k, l]) => `<button class="${mvRange === k ? 'on' : ''}" onclick="mvRange='${k}';render()">${l}</button>`).join('')}
+        <button onclick="exportCSV()">⬇️ Descarregar (Excel)</button></div>
+      <p class="sub">${inn} entrades · ${outn} sortides</p>
+      <div class="box">${list.length ? list.slice(0, 300).map(m => `<div class="mv"><span><b>${esc(m.name)}</b><small>${when(m.at)} · ${esc(m.reason || (m.d > 0 ? 'Entrada' : 'Sortida'))}${m.by ? ' · ' + esc(m.by) : ''}</small></span>
+        <span style="text-align:right"><span class="d ${m.d > 0 ? 'plus' : 'minus'}">${m.d > 0 ? '+' : ''}${fmtQty(m.d)}</span><small class="muted">queden ${fmtQty(m.after)}</small></span></div>`).join('') : '<p class="muted">Cap moviment en aquest període.</p>'}</div>`;
+  }
+  function exportCSV() {
+    const rowsCsv = [['Data', 'Producte', 'Quantitat', 'Queden', 'Motiu', 'Qui']].concat(S().moves.slice().reverse().map(m =>
+      [new Date(m.at).toLocaleString('ca-ES'), m.name, String(m.d).replace('.', ','), String(m.after).replace('.', ','), m.reason || '', m.by || '']));
+    const csv = '﻿' + rowsCsv.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), download: `moviments-${slug}.csv` });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  // ---------- Productes i proveïdors ----------
+  const UNITS = ['u.', 'kg', 'g', 'l', 'ml', 'caixa', 'paquet', 'm'];
+  function viewProductes() {
+    const s = S();
+    const cats = [...new Set(s.items.map(x => x.cat || 'Sense categoria'))].sort((a, b) => a.localeCompare(b, 'ca'));
+    return `${Panel.trialBanner(Store.biz)}<h2>Productes</h2><p class="sub">El que controles: nom, codi, mínim, cost i proveïdor.</p>
+      <button class="p-btn main" style="width:100%" onclick="editItem(null)">＋ Nou producte</button>
+      ${cats.map(c => `<div class="group-title">${esc(c)} <span class="n">${s.items.filter(x => (x.cat || 'Sense categoria') === c).length}</span></div>
+        ${s.items.filter(x => (x.cat || 'Sense categoria') === c).sort((a, b) => a.name.localeCompare(b.name, 'ca')).map(x => `<div class="row"><div class="t" onclick="editItem('${x.id}')"><b>${esc(x.name)}</b>
+          <small>${x.barcode ? '▮▯▮ ' + esc(x.barcode) : 'sense codi'} · mínim ${fmtQty(x.min)} ${esc(x.unit || '')}${x.cost != null ? ' · ' + fmtPrice(x.cost) : ''}${supBy(x.supplierId) ? ' · ' + esc(supBy(x.supplierId).name) : ''}</small></div>
+          <button class="linkbtn" onclick="editItem('${x.id}')">Editar</button></div>`).join('')}`).join('')}
+      <h2 style="margin-top:22px">Proveïdors</h2>
+      ${s.suppliers.map(p => `<div class="row"><div class="t" onclick="editSup('${p.id}')"><b>${esc(p.name)}</b><small>${esc([p.phone, p.email].filter(Boolean).join(' · ') || 'sense contacte')}</small></div><button class="linkbtn" onclick="editSup('${p.id}')">Editar</button></div>`).join('')}
+      <button class="p-btn sec" style="width:100%;margin-top:10px" onclick="editSup(null)">＋ Nou proveïdor</button>`;
+  }
+  function editItem(id, code) {
+    const s = S(), x = id ? itemBy(id) : { id: uid(), name: '', barcode: code || '', unit: 'u.', stock: 0, min: 0, cost: null, supplierId: '', cat: '' };
+    window.__edit = { ...x, isNew: !id };
+    const cats = [...new Set(s.items.map(i => i.cat).filter(Boolean))];
+    Panel.modal(`<h3>${id ? 'Editar producte' : 'Nou producte'}</h3>
+      <div class="fld"><label>Nom</label><input id="e-name" value="${esc(x.name)}" maxlength="80" placeholder="Ex: Llet sencera 1 L"></div>
+      <div class="fld"><label>Codi de barres <small class="muted">(opcional)</small></label><div class="inline" style="margin:0"><input id="e-code" value="${esc(x.barcode || '')}" inputmode="numeric" maxlength="40"><button type="button" onclick="scanInto()">📷</button></div></div>
+      <div class="grid2"><div class="fld"><label>Unitat</label><select id="e-unit">${UNITS.map(u => `<option ${u === (x.unit || 'u.') ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
+        <div class="fld"><label>Categoria</label><input id="e-cat" list="cats" value="${esc(x.cat || '')}" maxlength="40" placeholder="Ex: Begudes"><datalist id="cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div></div>
+      <div class="grid2"><div class="fld"><label>Mínim <small class="muted">(avís)</small></label><input id="e-min" type="number" min="0" step="any" value="${x.min ?? 0}"></div>
+        <div class="fld"><label>Cost <small class="muted">(€, opcional)</small></label><input id="e-cost" type="number" min="0" step="0.01" value="${x.cost ?? ''}"></div></div>
+      ${!id ? `<div class="fld"><label>Quantes en tens ara?</label><input id="e-stock" type="number" min="0" step="any" value="0"></div>` : ''}
+      <div class="fld"><label>Proveïdor</label><select id="e-sup"><option value="">— Cap —</option>${s.suppliers.map(p => `<option value="${p.id}" ${p.id === x.supplierId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+      <div class="p-row">${id ? `<button class="p-btn bad" onclick="delItem('${id}')">Esborrar</button>` : ''}<button class="p-btn sec" onclick="Panel.closeModal()">Tornar</button><button class="p-btn main" onclick="saveItem()">Desar</button></div>`);
+  }
+  function scanInto() { const keep = { ...__edit, name: $('e-name').value }; openScanner(code => { editItem(keep.isNew ? null : keep.id, code); if (keep.isNew) $('e-name').value = keep.name; else $('e-code').value = code; }); }
+  function saveItem() {
+    const name = $('e-name').value.trim(); if (!name) return Panel.toast('Posa el nom del producte.');
+    const code = $('e-code').value.trim();
+    if (code && S().items.some(x => x.barcode === code && x.id !== __edit.id)) return Panel.toast('Aquest codi ja és d\'un altre producte.');
+    const cost = $('e-cost').value === '' ? null : Math.max(0, parseFloat($('e-cost').value) || 0);
+    const it = { id: __edit.id, name, barcode: code || null, unit: $('e-unit').value, cat: $('e-cat').value.trim() || null, min: Math.max(0, parseFloat($('e-min').value) || 0), cost,
+      supplierId: $('e-sup').value || null, stock: __edit.isNew ? Math.max(0, parseFloat(($('e-stock') || {}).value) || 0) : __edit.stock };
+    const items = __edit.isNew ? [...S().items, it] : S().items.map(x => x.id === it.id ? it : x);
+    Panel.closeModal(); act(Store.save(items, S().suppliers), '✓ Producte desat');
+  }
+  function delItem(id) {
+    const x = itemBy(id);
+    Panel.ask(`Esborrar «${x.name}»?`, "Deixarà de sortir a l'estoc. Els moviments antics es queden a l'historial.", 'Sí, esborrar', () => act(Store.save(S().items.filter(i => i.id !== id), S().suppliers), 'Producte esborrat'));
+  }
+  function editSup(id) {
+    const p = id ? supBy(id) : { id: uid(), name: '', phone: '', email: '' };
+    window.__sup = { ...p, isNew: !id };
+    Panel.modal(`<h3>${id ? 'Editar proveïdor' : 'Nou proveïdor'}</h3>
+      <div class="fld"><label>Nom</label><input id="p-name" value="${esc(p.name)}" maxlength="80"></div>
+      <div class="fld"><label>WhatsApp o telèfon</label><input id="p-phone" type="tel" value="${esc(p.phone || '')}" maxlength="30"></div>
+      <div class="fld"><label>Correu</label><input id="p-email" type="email" value="${esc(p.email || '')}" maxlength="120"></div>
+      <div class="p-row">${id ? `<button class="p-btn bad" onclick="delSup('${id}')">Esborrar</button>` : ''}<button class="p-btn sec" onclick="Panel.closeModal()">Tornar</button><button class="p-btn main" onclick="saveSup()">Desar</button></div>`);
+  }
+  function saveSup() {
+    const name = $('p-name').value.trim(); if (!name) return Panel.toast('Posa el nom del proveïdor.');
+    const p = { id: __sup.id, name, phone: $('p-phone').value.trim() || null, email: $('p-email').value.trim() || null };
+    const sups = __sup.isNew ? [...S().suppliers, p] : S().suppliers.map(x => x.id === p.id ? p : x);
+    Panel.closeModal(); act(Store.save(S().items, sups), '✓ Proveïdor desat');
+  }
+  function delSup(id) {
+    Panel.ask('Esborrar el proveïdor?', 'Els seus productes quedaran sense proveïdor.', 'Sí, esborrar', () =>
+      act(Store.save(S().items.map(x => x.supplierId === id ? { ...x, supplierId: null } : x), S().suppliers.filter(p => p.id !== id)), 'Proveïdor esborrat'));
+  }
+
+  // ---------- Arrencada ----------
+  async function resetDemo() {
+    Panel.ask('Reiniciar la demo?', "Tornarà a l'estat inicial.", 'Sí, reiniciar', async () => {
+      localStorage.removeItem(Store.key(slug)); client = await Store.loadClient(slug); render();
+    }, false);
+  }
+  function render() {
+    const lowN = S().items.filter(isLow).length;
+    $('dot').hidden = !lowN || tab === 'comprar';
+    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('main').innerHTML = { estoc: viewEstoc, comprar: viewComprar, moviments: viewMoviments, productes: viewProductes }[tab]();
+  }
+  $('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; render(); window.scrollTo({ top: 0 }); } });
+  function start() {
+    if (Remote.isRemote(slug)) {
+      return Remote.ownerStart(slug, async biz => { await Store.attachOwner(biz); boot(Store.config); },
+        () => { $('main').innerHTML = '<p class="offline-msg"><span>🔍</span>No s\'ha trobat aquest negoci.</p>'; });
+    }
+    Store.loadClient(slug).then(boot).catch(() => { $('main').innerHTML = '<p>No s\'ha trobat aquest negoci.</p>'; });
+  }
+  function boot(c) {
+    client = c;
+    document.documentElement.style.setProperty('--brand', c.color);
+    document.querySelector('meta[name=theme-color]').content = c.color;
+    $('logo').innerHTML = Brand.logo(c); $('bname').textContent = c.name;
+    if (Store.remote) {
+      Brand.homeScreen(c, true);
+      const ed = Object.assign(document.createElement('a'), { href: '../../crea/?editar=' + encodeURIComponent(slug), textContent: '✏️ Editar', title: 'Editar l’app: nom, logo, color…' });
+      document.querySelector('.p-actions').prepend(ed);
+    }
+    document.title = 'Estoc · ' + c.name;
+    $('reset-demo').hidden = !c.demoSeed;
+    Panel.lock({ app: 'stockcontrol', client: c, onUnlock: () => {
+      render();
+      const idle = () => !Panel.modalOpen() && !['q', 'mq', 'cq'].includes(document.activeElement?.id) && tab !== 'comprar';
+      Store.onChange(() => { if (idle()) render(); });
+    } });
+  }
+  start();
+</script>
+</body>
+</html>
