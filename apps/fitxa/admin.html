@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panell · Fitxar</title>
+<meta name="theme-color" content="#1d4ed8">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest-admin.json">
+<script src="../shared/manifest.js?v=d6c4bb8"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/panel.css?v=d6c4bb8">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+<style>
+  .fx-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
+  .fx-line { display: flex; align-items: center; gap: 12px; }
+  .fx-line .grow { flex: 1; min-width: 0; }
+  .fx-line small { display: block; color: var(--muted); }
+  .fx-dot { width: 12px; height: 12px; border-radius: 50%; background: #a8a29e; flex: none; }
+  .fx-dot.working { background: #16a34a; } .fx-dot.paused { background: #f59e0b; }
+  .fx-mini { background: var(--bg); border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+  .fx-mini.main { background: var(--brand); color: #fff; }
+  .fx-mini.bad { background: #fee2e2; color: #991b1b; }
+  .fx-warn { border-color: #f59e0b; background: #fffbeb; }
+  .fx-day { border-top: 1px solid var(--border); padding: 10px 0; }
+  .fx-punch { display: flex; align-items: center; gap: 8px; font-size: .95rem; padding: 3px 0; }
+  .fx-punch.void { text-decoration: line-through; color: var(--muted); }
+  .fx-punch .tag { font-size: .75rem; background: var(--bg); border-radius: 999px; padding: 1px 8px; color: var(--muted); }
+  .fx-punch button { margin-left: auto; background: none; color: var(--muted); font-size: .85rem; text-decoration: underline; }
+  .fx-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .fx-bar select, .fx-bar input { font: inherit; padding: 10px; border: 2px solid var(--border); border-radius: 12px; background: #fff; }
+  .fx-switch { display: flex; align-items: center; gap: 12px; font-weight: 700; cursor: pointer; }
+  .fx-switch input { width: 22px; height: 22px; accent-color: var(--brand); }
+  .fx-qr { text-align: center; }
+  .fx-qr .code { display: flex; justify-content: center; margin: 14px 0; }
+  .fx-poster { border: 2px dashed var(--border); border-radius: 18px; padding: 22px; text-align: center; background: #fff; }
+  .fx-poster h2 { font-size: 1.6rem; }
+  .fx-tip { font-size: .92rem; color: var(--muted); margin-top: 8px; }
+  .fx-kv { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: .95rem; }
+  .fx-kv:last-child { border: 0; }
+  /* Informe mensual per signar: només surt en imprimir (o desar com a PDF). */
+  .fx-report { display: none; }
+  .fx-report .rp-page { color: #111; font: 11pt/1.35 system-ui, sans-serif; page-break-after: always; }
+  .fx-report .rp-page:last-child { page-break-after: auto; }
+  .fx-report h1 { font-size: 15pt; margin: 0 0 2px; }
+  .fx-report .rp-head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 10px; }
+  .fx-report .rp-head small, .fx-report .rp-note { color: #444; font-size: 9pt; }
+  .fx-report table { width: 100%; border-collapse: collapse; font-size: 10pt; table-layout: fixed; }
+  .fx-report th:nth-child(1) { width: 15%; } .fx-report th:nth-child(2), .fx-report th:nth-child(3) { width: 11%; } .fx-report th:nth-child(4), .fx-report th:nth-child(5) { width: 13%; }
+  .fx-report th, .fx-report td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+  .fx-report th { background: #eee; }
+  .fx-report td.n, .fx-report th.n { text-align: right; white-space: nowrap; }
+  .fx-report tfoot td { font-weight: 700; background: #f5f5f5; }
+  .fx-report .rp-sign { display: flex; gap: 40px; margin-top: 36px; }
+  .fx-report .rp-sign div { flex: 1; border-top: 1px solid #111; padding-top: 4px; font-size: 9pt; }
+  @media print {
+    @page { margin: 14mm; }
+    .fx-report { display: block !important; }
+    body > *:not(main), main > *:not(.fx-print) { display: none !important; }
+    .fx-poster { border: 0; }
+    .fx-poster .noprint { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="p-top"><div class="wrap">
+  <div class="p-brand"><div class="p-logo" id="logo">⏱️</div><div><b id="bname">…</b><small>Registre de jornada</small></div></div>
+  <div class="p-actions">
+    <a href="/compte/" title="Tornar a El meu compte">← CreaTuApp</a>
+    <button onclick="Panel.logout('fitxa', slug)" aria-label="Tancar el panell">🔒</button>
+  </div>
+</div></header>
+
+<main class="wrap" id="main"><p class="sub">Carregant…</p></main>
+
+<nav class="p-tabbar" id="tabbar">
+  <button data-tab="ara" class="on"><span>🟢</span>Ara<i class="dot" id="dot" hidden></i></button>
+  <button data-tab="hores"><span>🗓️</span>Hores</button>
+  <button data-tab="gent"><span>👥</span>Treballadors</button>
+  <button data-tab="qr"><span>🔳</span>QR i wifi</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="../shared/config.js?v=d6c4bb8"></script>
+<script src="../shared/remote.js?v=d6c4bb8"></script>
+<script src="core.js?v=d6c4bb8"></script>
+<script src="../shared/panel.js?v=d6c4bb8"></script>
+<script src="../shared/sheet.js?v=d6c4bb8"></script>
+<script>
+  // Panell de fitxar: qui treballa ara, hores del mes, correccions (mai s'esborra res), treballadors
+  // amb el seu enllaç personal i el QR de la paret amb les comprovacions (wifi del local / ubicació).
+  // Funciona amb qualsevol negoci de CreaTuApp: és un mòdul a part, amb les seves taules.
+  const slug = new URLSearchParams(location.search).get('c') || '';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const K = FX.KIND.ca;
+  const SITE = location.origin;
+  let biz = null, tab = 'ara', workers = [], punches = [], requests = [], attempts = [], cfg = null;
+  let month = FX.thisMonth(), who = '', openDay = '';
+  const db = () => Remote.client();
+  const day = t => new Date(t).toLocaleDateString('ca-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+  const dt = t => new Date(t).toLocaleString('ca-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const wname = id => (workers.find(w => w.id === id) || {}).name || '—';
+  const localInput = t => new Date(new Date(t).getTime() - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+  // ---- Dades ----
+  async function loadWorkers() {
+    const { data, error } = await db().from('fitxa_workers').select('id,name,active,created_at').eq('business_id', biz.id).order('name');
+    if (error) throw error; workers = data || [];
+  }
+  async function loadPunches() {
+    // El mes triat i també les últimes 24 h (per saber qui treballa ara), amb un dia de marge per les jornades de nit.
+    const [a, b] = FX.monthRange(month);
+    const from = new Date(Math.min(a.getTime(), Date.now() - 864e5) - 864e5).toISOString();
+    const to = new Date(Math.max(b.getTime(), Date.now() + 36e5)).toISOString();
+    const cols = 'id,worker_id,kind,at,created_at,source,ref_id,reason,check_how';
+    // Les anul·lacions porten l'hora en què es fan (pot ser un mes després): es carreguen totes a part.
+    const [r1, r2] = await Promise.all([
+      db().from('fitxa_punches').select(cols).eq('business_id', biz.id).neq('kind', 'void').gte('at', from).lt('at', to).order('at').limit(5000),
+      db().from('fitxa_punches').select(cols).eq('business_id', biz.id).eq('kind', 'void').limit(5000)]);
+    if (r1.error) throw r1.error; if (r2.error) throw r2.error;
+    punches = [...(r1.data || []), ...(r2.data || [])].map(p => ({ ...p, ref: p.ref_id }));
+  }
+  async function loadRequests() {
+    const { data, error } = await db().from('fitxa_requests').select('*').eq('business_id', biz.id).eq('status', 'pending').order('created_at');
+    if (error) throw error; requests = data || [];
+  }
+  async function loadAttempts() {
+    const { data } = await db().from('fitxa_attempts').select('net,at,worker_id').eq('business_id', biz.id)
+      .gte('at', new Date(Date.now() - 14 * 864e5).toISOString()).order('at', { ascending: false }).limit(200);
+    attempts = data || [];
+  }
+  async function loadAll() { await Promise.all([loadWorkers(), loadPunches(), loadRequests(), loadAttempts(), settings()]); }
+  async function settings(patch) {
+    const r = await Remote.rpc('fitxa_settings', { p_business: biz.id, p_patch: patch || null });
+    cfg = r; return r;
+  }
+  const byWorker = id => punches.filter(p => p.worker_id === id);
+
+  // ---- Ara ----
+  function nowState(w) {
+    const ss = FX.sessions(byWorker(w.id));
+    const last = ss[ss.length - 1];
+    return last && last.open ? { st: last.paused ? 'paused' : 'working', s: last } : { st: 'out', s: last };
+  }
+  function viewAra() {
+    const act = workers.filter(w => w.active);
+    if (!act.length) return `<div class="empty"><span>👥</span>Encara no hi ha cap treballador.<br><br><button class="p-btn main" onclick="tab='gent';render()">Afegir el primer</button></div>`;
+    const rows = act.map(w => ({ w, ...nowState(w) }));
+    const on = rows.filter(r => r.st !== 'out'), off = rows.filter(r => r.st === 'out');
+    // Jornades dels últims 7 dies que es van tancar soles (no va fitxar la sortida)
+    const forgot = [];
+    for (const w of act) for (const s of FX.sessions(byWorker(w.id))) if (s.forgot && s.start > Date.now() - 7 * 864e5) forgot.push({ w, s });
+    let h = '';
+    if (requests.length) h += `<div class="group-title">✏️ Peticions de correcció <span class="n">${requests.length}</span></div>` + requests.map(viewRequest).join('');
+    if (forgot.length) h += `<div class="group-title">⚠️ No han fitxat la sortida</div>` + forgot.map(({ w, s }) => `<div class="fx-card fx-warn"><div class="fx-line"><div class="grow"><b>${esc(w.name)}</b>
+      <small>Va entrar ${dt(s.start)} · última marca ${FX.hhmm(s.end)}</small></div><button class="fx-mini" onclick="addPunch('${w.id}','out',${s.end})">Posar la sortida</button></div></div>`).join('');
+    h += `<div class="group-title">🟢 Treballant ara <span class="n">${on.length}</span></div>`;
+    h += on.length ? on.map(r => `<div class="fx-card"><div class="fx-line"><span class="fx-dot ${r.st}"></span><div class="grow"><b>${esc(r.w.name)}</b>
+      <small>${r.st === 'paused' ? '☕ En pausa · ' : ''}des de les ${FX.hhmm(r.s.start)} · ${FX.dur(r.s.workedMs)}</small></div>
+      <button class="fx-mini" onclick="addPunch('${r.w.id}','out')">Sortida</button></div></div>`).join('') : `<p class="sub">Ara no hi ha ningú treballant.</p>`;
+    h += `<div class="group-title">Fora <span class="n">${off.length}</span></div>` + off.map(r => `<div class="fx-card"><div class="fx-line"><span class="fx-dot"></span><div class="grow"><b>${esc(r.w.name)}</b>
+      <small>${r.s ? 'Última jornada: ' + day(r.s.start) + ' · ' + FX.dur(r.s.workedMs) : 'Encara no ha fitxat mai'}</small></div></div></div>`).join('');
+    if (!cfg.wifi && !cfg.geo) h += `<p class="fx-tip" style="margin-top:18px">💡 Ara mateix es pot fitxar des de qualsevol lloc amb el QR. A <a href="#" onclick="tab='qr';render();return false">QR i wifi</a> pots fer que només es pugui fitxar connectat al wifi del local.</p>`;
+    return h;
+  }
+  function viewRequest(r) {
+    return `<div class="fx-card fx-warn"><div class="fx-line"><div class="grow"><b>${esc(wname(r.worker_id))}</b> demana: <b>${K[r.kind]}</b> ${dt(r.at)}
+      ${r.note ? `<small>«${esc(r.note)}»</small>` : ''}<small>Demanat ${dt(r.created_at)}</small></div></div>
+      <div class="p-row" style="margin-top:10px"><button class="p-btn sec" onclick="decide('${r.id}',false)">Rebutjar</button><button class="p-btn main" onclick="decide('${r.id}',true)">Aprovar</button></div></div>`;
+  }
+  async function decide(id, yes) {
+    try {
+      const r = await Remote.rpc('fitxa_decide', { p_request: id, p_approve: yes, p_reason: null });
+      if (r && r.error) Panel.toast('Aquesta petició ja estava resolta');
+      else Panel.toast(yes ? '✅ Aprovada: s\'ha afegit el fitxatge' : 'Rebutjada');
+    } catch (e) { Panel.toast('No s\'ha pogut desar: ' + e.message); }
+    await Promise.all([loadRequests(), loadPunches()]); render();
+  }
+
+  // ---- Correccions de l'encarregat (sempre amb motiu) ----
+  function addPunch(workerId, kind = 'in', at = Date.now()) {
+    const opts = workers.filter(w => w.active || w.id === workerId).map(w => `<option value="${w.id}" ${w.id === workerId ? 'selected' : ''}>${esc(w.name)}</option>`).join('');
+    Panel.modal(`<h2>Afegir un fitxatge</h2><p class="sub">Queda apuntat com a correcció teva, amb el motiu. El treballador també ho veurà.</p>
+      <label>Treballador</label><select id="m-w">${opts}</select>
+      <label style="margin-top:10px;display:block">Què</label><select id="m-k">${['in', 'pause', 'resume', 'out'].map(k => `<option value="${k}" ${k === kind ? 'selected' : ''}>${K[k]}</option>`).join('')}</select>
+      <label style="margin-top:10px;display:block">Quan</label><input id="m-at" type="datetime-local" value="${localInput(at)}">
+      <label style="margin-top:10px;display:block">Motiu (obligatori)</label><input id="m-r" maxlength="300" placeholder="Ex.: es va oblidar de fitxar la sortida">
+      <div class="p-row"><button class="p-btn sec" onclick="Panel.closeModal()">Cancel·lar</button><button class="p-btn main" onclick="saveFix()">Desar</button></div>`);
+  }
+  async function saveFix() {
+    const reason = $('m-r').value.trim(), at = $('m-at').value;
+    if (!reason) { $('m-r').focus(); return Panel.toast('Cal posar-hi el motiu'); }
+    if (!at) return;
+    const r = await Remote.rpc('fitxa_fix', { p_business: biz.id, p_worker: $('m-w').value, p_kind: $('m-k').value, p_at: new Date(at).toISOString(), p_reason: reason, p_ref: null, p_request: null }).catch(e => ({ error: e.message }));
+    if (r && r.error) return Panel.toast(r.error === 'bad' ? 'Aquesta hora no és vàlida' : 'No s\'ha pogut desar');
+    Panel.closeModal(); Panel.toast('✅ Fitxatge afegit'); await loadPunches(); render();
+  }
+  function voidPunch(id) {
+    const p = punches.find(x => x.id === id); if (!p) return;
+    Panel.modal(`<h2>Anul·lar aquest fitxatge</h2><p class="sub">${esc(wname(p.worker_id))} · ${K[p.kind]} ${dt(p.at)}.<br>No s'esborra: queda ratllat, amb el motiu i qui l'ha anul·lat.</p>
+      <label>Motiu (obligatori)</label><input id="m-r" maxlength="300" placeholder="Ex.: fitxat per error">
+      <div class="p-row"><button class="p-btn sec" onclick="Panel.closeModal()">Cancel·lar</button><button class="p-btn bad" onclick="saveVoid('${id}')">Anul·lar</button></div>`);
+  }
+  async function saveVoid(id) {
+    const reason = $('m-r').value.trim(); if (!reason) { $('m-r').focus(); return Panel.toast('Cal posar-hi el motiu'); }
+    const p = punches.find(x => x.id === id);
+    const r = await Remote.rpc('fitxa_fix', { p_business: biz.id, p_worker: p.worker_id, p_kind: 'void', p_at: null, p_reason: reason, p_ref: id, p_request: null }).catch(e => ({ error: e.message }));
+    if (r && r.error) return Panel.toast('No s\'ha pogut anul·lar');
+    Panel.closeModal(); Panel.toast('Anul·lat'); await loadPunches(); render();
+  }
+
+  // ---- Hores ----
+  function monthSessions(id) {
+    const [a, b] = FX.monthRange(month);
+    return FX.sessions(byWorker(id)).filter(s => s.start >= a.getTime() && s.start < b.getTime());
+  }
+  function viewHores() {
+    const months = []; for (let i = 0; i < 13; i++) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); months.push(FX.dayKey(d).slice(0, 7)); }
+    const list = workers.filter(w => !who || w.id === who);
+    let h = `<div class="fx-bar"><select onchange="setMonth(this.value)">${months.map(m => `<option value="${m}" ${m === month ? 'selected' : ''}>${new Date(m + '-02').toLocaleDateString('ca-ES', { month: 'long', year: 'numeric' })}</option>`).join('')}</select>
+      <select onchange="who=this.value;render()"><option value="">Tothom</option>${workers.map(w => `<option value="${w.id}" ${w.id === who ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}</select>
+      <button class="fx-mini" onclick="exportMonth()">⬇️ Excel</button><button class="fx-mini" onclick="printReport()">🖨️ Informe per signar</button><button class="fx-mini" onclick="addPunch('${who || (workers[0] || {}).id || ''}')">＋ Fitxatge</button></div>`;
+    if (!workers.length) return h + `<div class="empty"><span>🗓️</span>Encara no hi ha treballadors.</div>`;
+    for (const w of list) {
+      const ss = monthSessions(w.id);
+      if (!ss.length && !w.active) continue;
+      const tot = ss.reduce((t, s) => t + s.workedMs, 0);
+      h += `<div class="fx-card"><div class="fx-line"><div class="grow"><b>${esc(w.name)}</b>${w.active ? '' : ' <small style="display:inline">(de baixa)</small>'}<small>${ss.length} jornades</small></div><b>${FX.dur(tot)}</b></div>`;
+      if (who === w.id || list.length === 1) h += ss.slice().reverse().map(s => sessionHTML(w, s)).join('') || '<p class="sub" style="margin-top:10px">Cap jornada aquest mes.</p>';
+      else if (ss.length) h += `<button class="fx-mini" style="margin-top:10px" onclick="who='${w.id}';render()">Veure el detall</button>`;
+      h += `</div>`;
+    }
+    return h + `<p class="fx-tip">Els fitxatges no es poden esborrar ni canviar: les correccions queden apuntades amb el motiu, qui les fa i quan (registre de jornada, art. 34.9 de l'Estatut dels Treballadors; s'han de guardar 4 anys).</p>`;
+  }
+  function sessionHTML(w, s) {
+    const key = w.id + s.start, open = openDay === key;
+    const voids = punches.filter(p => p.kind === 'void');
+    const shown = open ? punches.filter(p => p.worker_id === w.id && p.kind !== 'void' && new Date(p.at).getTime() >= s.start && new Date(p.at).getTime() <= (s.end || Date.now())) : [];
+    // També els anul·lats d'aquesta jornada, ratllats
+    return `<div class="fx-day"><div class="fx-line" style="cursor:pointer" onclick="openDay=openDay==='${key}'?'':'${key}';render()"><div class="grow"><b>${day(s.start)}</b>
+      <small>${FX.hhmm(s.start)} – ${s.open ? 'ara' : FX.hhmm(s.end)}${s.pauseMs ? ' · pausa ' + FX.dur(s.pauseMs) : ''}${s.forgot ? ' · ⚠️ sense sortida' : ''}</small></div><b>${FX.dur(s.workedMs)}</b><span>${open ? '▴' : '▾'}</span></div>
+      ${open ? shown.map(p => {
+        const v = voids.find(x => x.ref === p.id);
+        return `<div class="fx-punch ${v ? 'void' : ''}">${FX.hhmm(p.at)} · ${K[p.kind]}
+          ${p.source === 'manager' ? `<span class="tag" title="${esc(p.reason)}">correcció</span>` : p.check_how && p.check_how !== 'none' ? `<span class="tag">${p.check_how === 'wifi' ? '📶 wifi' : '📍 ubicació'}</span>` : ''}
+          ${v ? `<span class="tag" title="${esc(v.reason)}">anul·lat</span>` : `<button onclick="voidPunch('${p.id}')">anul·lar</button>`}</div>`;
+      }).join('') + `<button class="fx-mini" style="margin-top:6px" onclick="addPunch('${w.id}','out',${s.end || Date.now()})">＋ Afegir un fitxatge</button>` : ''}</div>`;
+  }
+  async function setMonth(m) { month = m; openDay = ''; $('main').innerHTML = '<p class="sub">Carregant…</p>'; await loadPunches(); render(); }
+  function exportMonth() {
+    const rows = [['Treballador', 'Dia', 'Entrada', 'Sortida', 'Pauses (h)', 'Hores treballades', 'Observacions']];
+    for (const w of workers) for (const s of monthSessions(w.id)) {
+      const fixes = s.punches.filter(p => p.source === 'manager').map(p => `${K[p.kind]} ${FX.hhmm(p.at)}: ${p.reason}`);
+      rows.push([w.name, FX.dayKey(s.start), FX.hhmm(s.start), s.open ? '' : FX.hhmm(s.end), String(FX.hours(s.pauseMs)).replace('.', ','),
+        String(FX.hours(s.workedMs)).replace('.', ','), [s.forgot ? 'No va fitxar la sortida' : '', s.open ? 'Encara treballant' : '', ...fixes].filter(Boolean).join(' · ')]);
+    }
+    rows.push([]);
+    for (const w of workers) { const t = monthSessions(w.id).reduce((a, s) => a + s.workedMs, 0); if (t) rows.push([w.name, 'TOTAL ' + month, '', '', '', String(FX.hours(t)).replace('.', ','), '']); }
+    Full.download(`registre-jornada-${slug}-${month}.csv`, rows);
+  }
+
+  // Informe mensual per signar (un full per treballador): s'imprimeix o es desa com a PDF des del navegador.
+  // És el document que es dona a cada treballador i es guarda per si hi ha una inspecció (art. 34.9 ET, 4 anys).
+  function printReport() {
+    const c = biz.config || {};
+    const mName = new Date(month + '-02').toLocaleDateString('ca-ES', { month: 'long', year: 'numeric' });
+    const list = workers.filter(w => (!who || w.id === who) && (monthSessions(w.id).length || w.active));
+    if (!list.length) return Panel.toast('No hi ha cap treballador per a aquest mes.');
+    const pages = list.map(w => {
+      const ss = monthSessions(w.id);
+      const tot = ss.reduce((t, s) => t + s.workedMs, 0), pau = ss.reduce((t, s) => t + (s.pauseMs || 0), 0);
+      const rows = ss.map(s => {
+        const fixes = s.punches.filter(p => p.source === 'manager').map(p => `Correcció (${esc(K[p.kind])} ${FX.hhmm(p.at)}): ${esc(p.reason)}`);
+        const obs = [s.forgot ? 'No va fitxar la sortida' : '', s.open ? 'Encara treballant' : '', ...fixes].filter(Boolean).join('<br>');
+        return `<tr><td>${new Date(s.start).toLocaleDateString('ca-ES', { weekday: 'short', day: 'numeric', month: 'numeric' })}</td><td class="n">${FX.hhmm(s.start)}</td>
+          <td class="n">${s.open ? '—' : FX.hhmm(s.end)}</td><td class="n">${s.pauseMs ? FX.dur(s.pauseMs) : '—'}</td><td class="n">${FX.dur(s.workedMs)}</td><td>${obs}</td></tr>`;
+      }).join('') || '<tr><td colspan="6">Cap jornada registrada aquest mes.</td></tr>';
+      return `<section class="rp-page">
+        <div class="rp-head"><div><h1>Registre de jornada · ${esc(mName)}</h1>
+          <div><b>Empresa:</b> ${esc(c.name || slug)}${c.address ? ' · ' + esc(c.address) : ''}</div><div><b>NIF de l'empresa:</b> ______________________</div></div>
+          <div style="text-align:right"><div><b>Treballador/a:</b> ${esc(w.name)}</div><div><b>DNI/NIE:</b> ______________________</div><small>Fet el ${new Date().toLocaleDateString('ca-ES')}</small></div></div>
+        <table><thead><tr><th>Dia</th><th class="n">Entrada</th><th class="n">Sortida</th><th class="n">Pauses</th><th class="n">Hores</th><th>Observacions</th></tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr><td colspan="3">Total del mes · ${ss.length} ${ss.length === 1 ? 'jornada' : 'jornades'}</td><td class="n">${pau ? FX.dur(pau) : '—'}</td><td class="n">${FX.dur(tot)}</td><td></td></tr></tfoot></table>
+        <p class="rp-note">Registre diari de jornada segons l'article 34.9 de l'Estatut dels Treballadors. Els fitxatges no es poden esborrar ni modificar: les correccions queden apuntades amb el motiu. L'empresa conserva aquest registre durant 4 anys.</p>
+        <div class="rp-sign"><div>Signatura de l'empresa</div><div>Signatura del treballador/a</div></div></section>`;
+    }).join('');
+    document.querySelectorAll('.fx-report').forEach(e => e.remove());
+    const box = document.createElement('div'); box.className = 'fx-print fx-report'; box.innerHTML = pages;
+    $('main').appendChild(box);
+    const clean = () => { box.remove(); window.removeEventListener('afterprint', clean); };
+    window.addEventListener('afterprint', clean);
+    window.print();
+  }
+
+  // ---- Treballadors ----
+  function viewGent() {
+    let h = `<div class="fx-bar"><button class="p-btn main" onclick="newWorker()">＋ Afegir un treballador</button></div>
+      <p class="fx-tip" style="margin-bottom:14px">Cada treballador té un enllaç personal. L'obre una vegada al seu mòbil i ja queda registrat; després fitxa escanejant el QR del local amb la càmera.</p>`;
+    if (!workers.length) return h + `<div class="empty"><span>👥</span>Encara no n'hi ha cap.</div>`;
+    return h + workers.map(w => `<div class="fx-card"><div class="fx-line"><span class="fx-dot ${w.active ? nowState(w).st : ''}"></span><div class="grow"><b>${esc(w.name)}</b>
+      <small>${w.active ? 'Actiu' : 'De baixa (no pot fitxar; les hores es guarden)'}</small></div>
+      <button class="fx-mini" onclick="workerMenu('${w.id}')">Opcions</button></div></div>`).join('');
+  }
+  function newWorker() {
+    Panel.modal(`<h2>Nou treballador</h2><label>Nom</label><input id="m-n" maxlength="60" placeholder="Ex.: Marta">
+      <div class="p-row"><button class="p-btn sec" onclick="Panel.closeModal()">Cancel·lar</button><button class="p-btn main" onclick="saveWorker()">Afegir</button></div>`);
+    setTimeout(() => $('m-n') && $('m-n').focus(), 50);
+  }
+  async function saveWorker() {
+    const name = $('m-n').value.trim(); if (!name) return $('m-n').focus();
+    const r = await Remote.rpc('fitxa_worker_save', { p_business: biz.id, p_worker: null, p_name: name, p_active: true, p_new_link: false }).catch(e => ({ error: e.message }));
+    if (!r || r.error) return Panel.toast(r && r.error === 'too_many' ? 'Massa treballadors' : 'No s\'ha pogut afegir');
+    await loadWorkers(); render(); showLink(name, r.token);
+  }
+  function workerMenu(id) {
+    const w = workers.find(x => x.id === id);
+    Panel.modal(`<h2>${esc(w.name)}</h2>
+      <label>Nom</label><input id="m-n" maxlength="60" value="${esc(w.name)}">
+      <div class="p-row"><button class="p-btn main" onclick="renameWorker('${id}')">Desar el nom</button></div>
+      <div class="p-row"><button class="p-btn sec" onclick="newLink('${id}')">🔗 Enllaç nou</button>
+        <button class="p-btn ${w.active ? 'bad' : 'ok'}" onclick="toggleWorker('${id}')">${w.active ? 'Donar de baixa' : 'Tornar a donar d\'alta'}</button></div>
+      <p class="fx-tip">«Enllaç nou» serveix si ha canviat de mòbil o ha perdut l'enllaç: l'antic deixa de funcionar.</p>
+      <div class="p-row"><button class="p-btn sec" onclick="Panel.closeModal()">Tancar</button></div>`);
+  }
+  async function workerSave(id, args) {
+    const w = workers.find(x => x.id === id);
+    return Remote.rpc('fitxa_worker_save', { p_business: biz.id, p_worker: id, p_name: w.name, p_active: w.active, p_new_link: false, ...args }).catch(e => ({ error: e.message }));
+  }
+  async function renameWorker(id) {
+    const name = $('m-n').value.trim(); if (!name) return;
+    const r = await workerSave(id, { p_name: name }); if (r && r.error) return Panel.toast('No s\'ha pogut desar');
+    Panel.closeModal(); await loadWorkers(); render(); Panel.toast('Desat');
+  }
+  function newLink(id) {
+    const w = workers.find(x => x.id === id);
+    Panel.ask('Enllaç nou', `L'enllaç que té ara ${w.name} deixarà de funcionar i haurà d'obrir el nou al mòbil.`, 'Fer-ne un de nou', async () => {
+      const r = await workerSave(id, { p_new_link: true }); if (!r || r.error || !r.token) return Panel.toast('No s\'ha pogut fer');
+      showLink(w.name, r.token);
+    }, false);
+  }
+  function toggleWorker(id) {
+    const w = workers.find(x => x.id === id);
+    const go = async () => { const r = await workerSave(id, { p_active: !w.active }); if (r && r.error) return Panel.toast('No s\'ha pogut desar'); Panel.closeModal(); await loadWorkers(); render(); };
+    if (w.active) Panel.ask('Donar de baixa', `${w.name} ja no podrà fitxar. Les seves hores es continuen guardant.`, 'Donar de baixa', go); else go();
+  }
+  function showLink(name, token) {
+    const url = `${SITE}/apps/fitxa/?c=${encodeURIComponent(slug)}&w=${token}`;
+    window.__fxLink = url;
+    Panel.modal(`<h2>Enllaç de ${esc(name)}</h2><p class="sub">Que l'obri al seu mòbil (escanejant aquest QR o amb l'enllaç). <b>Només es mostra ara</b>: si es perd, en pots fer un de nou.</p>
+      <div class="fx-qr"><div class="code" id="m-qr"></div></div>
+      <input readonly value="${esc(url)}" onclick="this.select()" style="font-size:.85rem">
+      <div class="p-row">${navigator.share ? `<button class="p-btn main" onclick="navigator.share({title:'Fitxar',text:'El teu enllaç per fitxar a ${esc(biz.config.name || '').replace(/'/g, '')}',url:__fxLink}).catch(()=>{})">Compartir</button>` : ''}
+        <button class="p-btn sec" onclick="navigator.clipboard.writeText(__fxLink).then(()=>Panel.toast('Copiat'))">Copiar</button></div>
+      <div class="p-row"><button class="p-btn sec" onclick="Panel.closeModal()">Fet</button></div>`);
+    new QRCode($('m-qr'), { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+  }
+
+  // ---- QR i comprovacions ----
+  function wallUrl() { return `${SITE}/apps/fitxa/?c=${encodeURIComponent(slug)}&k=${cfg.code}`; }
+  function viewQR() {
+    const nets = cfg.nets || [], geo = cfg.geo;
+    const seen = new Map();
+    for (const a of attempts) if (a.net && !nets.includes(a.net)) { const s = seen.get(a.net) || { n: 0, at: a.at, who: new Set() }; s.n++; s.who.add(wname(a.worker_id)); seen.set(a.net, s); }
+    return `<div class="fx-print"><div class="fx-poster"><h2>⏱️ Fitxa aquí</h2><p>${esc(biz.config.name || '')}</p><div class="code" id="wall-qr" style="display:flex;justify-content:center;margin:16px 0"></div>
+      <p>Escaneja'l amb la càmera del mòbil per entrar, fer pausa o sortir.</p>
+      <div class="noprint p-row"><button class="p-btn main" onclick="window.print()">🖨️ Imprimir</button><button class="p-btn sec" onclick="newCode()">Canviar el QR</button></div></div></div>
+      <p class="fx-tip">Penja'l a la paret del local. Si algú en fa una foto i el vol fer servir des de casa, activa la comprovació del wifi (a sota): només es podrà fitxar connectat al wifi del local.</p>
+
+      <div class="group-title">📶 Només amb el wifi del local</div>
+      <div class="fx-card"><label class="fx-switch"><input type="checkbox" ${cfg.wifi ? 'checked' : ''} onchange="setWifi(this.checked)"> Demanar estar connectat al wifi del local</label>
+        <p class="fx-tip">Connecta aquest aparell al wifi del local i prem el botó: així sabem quina és la xarxa. ${cfg.myNet ? '' : '(No s\'ha pogut veure la xarxa d\'aquest aparell.)'}</p>
+        <div class="p-row"><button class="p-btn main" onclick="addNet(null)" ${cfg.myNet ? '' : 'disabled'}>Ara estic al wifi del local</button></div>
+        ${nets.length ? `<p style="margin-top:14px;font-weight:700">Xarxes del local</p>` + nets.map(n => `<div class="fx-kv"><span>${esc(n)}${n === cfg.myNet ? ' <small>(la d\'ara)</small>' : ''}</span><button class="fx-mini" onclick="removeNet('${esc(n)}')">Treure</button></div>`).join('') : '<p class="fx-tip">Encara no hi ha cap xarxa apuntada.</p>'}
+        ${seen.size ? `<p style="margin-top:14px;font-weight:700">Intents rebutjats (últims 14 dies)</p><p class="fx-tip">Si algun és del local (p. ex. la companyia ha canviat l'adreça del router), afegeix-lo.</p>` +
+          [...seen].map(([n, s]) => `<div class="fx-kv"><span>${esc(n)}<small style="display:block;color:var(--muted)">${s.n} cops · ${esc([...s.who].join(', '))} · ${dt(s.at)}</small></span><button class="fx-mini main" onclick="addNet('${esc(n)}')">Afegir</button></div>`).join('') : ''}
+        ${cfg.wifi && !nets.length ? '<p class="fx-tip" style="color:#b45309">⚠️ Està activat però no hi ha cap xarxa: ningú podrà fitxar fins que n\'afegeixis una.</p>' : ''}
+      </div>
+
+      <div class="group-title">📍 Ubicació (opcional)</div>
+      <div class="fx-card"><label class="fx-switch"><input type="checkbox" ${geo ? 'checked' : ''} onchange="setGeo(this.checked)"> Demanar la ubicació del mòbil en fitxar</label>
+        <p class="fx-tip">Útil si no teniu wifi o si treballen a fora. Només es mira en el moment de fitxar, mai abans ni després. Si tens el wifi i la ubicació activats, n'hi ha prou que se'n compleixi un.</p>
+        ${geo ? `<div class="fx-kv"><span>Punt</span><span>${geo.lat.toFixed(5)}, ${geo.lng.toFixed(5)}</span></div>
+          <div class="fx-kv"><span>Distància màxima</span><select onchange="setRadius(this.value)">${[50, 100, 200, 500, 1000].map(r => `<option value="${r}" ${Math.round(geo.radius) === r ? 'selected' : ''}>${r} m</option>`).join('')}</select></div>
+          <div class="p-row"><button class="p-btn sec" onclick="setGeo(true)">📍 Posar el punt on sóc ara</button></div>` : ''}
+      </div>`;
+  }
+  function drawWall() { const el = $('wall-qr'); if (el && cfg.code) new QRCode(el, { text: wallUrl(), width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M }); }
+  async function patch(p, ok) {
+    try { await settings(p); if (ok) Panel.toast(ok); } catch (e) { Panel.toast('No s\'ha pogut desar: ' + e.message); }
+    render();
+  }
+  const setWifi = on => patch({ wifi: on }, on ? '📶 Activat' : 'Desactivat');
+  const addNet = n => patch({ addNet: n }, '✅ Xarxa afegida');
+  const removeNet = n => Panel.ask('Treure la xarxa', `Des de ${n} ja no es podrà fitxar.`, 'Treure', () => patch({ removeNet: n }, 'Tret'));
+  const newCode = () => Panel.ask('Canviar el QR', 'El QR que hi ha penjat deixarà de funcionar: hauràs d\'imprimir i penjar el nou.', 'Canviar-lo', async () => { await patch({ newCode: true }, '🔳 QR nou'); await loadAttempts(); });
+  const setRadius = r => patch({ geo: { ...cfg.geo, radius: Number(r) } }, 'Desat');
+  function setGeo(on) {
+    if (!on) return patch({ geo: null }, 'Desactivat');
+    if (!navigator.geolocation) { Panel.toast('Aquest aparell no dona la ubicació'); return render(); }
+    Panel.toast('Buscant on ets…');
+    navigator.geolocation.getCurrentPosition(
+      p => patch({ geo: { lat: p.coords.latitude, lng: p.coords.longitude, radius: (cfg.geo && cfg.geo.radius) || 100 } }, '📍 Punt desat'),
+      () => { Panel.toast('No s\'ha pogut saber la ubicació (cal donar-hi permís)'); render(); },
+      { enableHighAccuracy: true, timeout: 15000 });
+  }
+
+  // ---- Arrencada ----
+  function render() {
+    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('dot').hidden = !requests.length; $('dot').textContent = requests.length;
+    $('main').innerHTML = { ara: viewAra, hores: viewHores, gent: viewGent, qr: viewQR }[tab]();
+    if (tab === 'qr') drawWall();
+  }
+  $('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; render(); window.scrollTo({ top: 0 }); } });
+
+  function start() {
+    if (!Remote.isRemote(slug)) { $('main').innerHTML = '<div class="empty"><span>⏱️</span>Fitxar funciona amb un negoci de CreaTuApp. Obre aquest panell des del teu compte.</div>'; return; }
+    Remote.ownerStart(slug, setup, () => { $('main').innerHTML = '<p class="offline-msg"><span>🔍</span>No s\'ha trobat aquest negoci.</p>'; });
+  }
+  // Sense l'extra de Fitxar: què és, què val i un botó per afegir-lo (només el propietari).
+  async function offer() {
+    const x = Remote.EXTRES.find(e => e.id === 'fitxa');
+    const s = await Remote.session();
+    const owner = s && s.user.id === biz.owner_id;
+    $('tabbar').hidden = true;
+    $('main').innerHTML = `<div class="fx-card" style="text-align:center;padding:28px 20px;margin-top:18px"><div style="font-size:3rem">⏱️</div>
+      <h2 style="margin:8px 0">${esc(x.name)}</h2><p class="sub">${esc(x.desc)}</p>
+      <p style="font-size:1.3rem;font-weight:700;margin:14px 0">${Remote.euros(x.price)}/mes</p>
+      <p class="fx-tip">S'afegeix a la quota de l'app. El primer mes només pagues els dies que queden i el pots treure quan vulguis. Durant la prova gratuïta, també és gratis.</p>
+      ${owner ? `<div class="p-row"><button class="p-btn main" id="fx-add" onclick="addFitxa()">Afegir Fitxar</button></div>`
+        : `<p class="fx-tip" style="margin-top:14px">Demana al propietari del negoci que l'afegeixi des del seu compte.</p>`}
+      <p id="fx-err" style="color:#b91c1c;margin-top:10px"></p></div>`;
+  }
+  async function addFitxa() {
+    const btn = $('fx-add'); btn.disabled = true; btn.textContent = 'Afegint…';
+    try {
+      const extras = await Remote.extra(slug, 'fitxa', true);
+      if (!extras) return;
+      biz.extras = extras; $('tabbar').hidden = false;
+      await loadAll(); render(); Panel.toast('✅ Fitxar afegit');
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Afegir Fitxar';
+      $('fx-err').textContent = e.message === 'no_subscription' ? "Primer activa l'app des del teu compte i després hi podràs afegir Fitxar." : "No s'ha pogut afegir. Torna-ho a provar d'aquí a una estona.";
+    }
+  }
+  async function setup(b) {
+    biz = b; const c = b.config || {};
+    document.documentElement.style.setProperty('--brand', c.color || '#1d4ed8');
+    $('logo').innerHTML = Brand.logo(c); $('bname').textContent = c.name || slug;
+    document.title = 'Fitxar · ' + (c.name || slug);
+    Panel.lock({ app: 'fitxa', client: { ...c, slug }, onUnlock: async () => {
+      if (!Remote.hasExtra(biz, 'fitxa')) return offer();
+      try { await loadAll(); render(); }
+      catch (e) { $('main').innerHTML = `<div class="empty"><span>⚠️</span>No s'ha pogut carregar: ${esc(e.message)}</div>`; return; }
+      // Cada minut (si no hi ha cap finestra oberta): qui ha entrat o sortit i peticions noves.
+      setInterval(async () => {
+        if (Panel.modalOpen() || document.hidden || tab === 'qr') return;
+        try { await Promise.all([loadPunches(), loadRequests()]); render(); } catch (_) {}
+      }, 60000);
+    } });
+  }
+  start();
+</script>
+</body>
+</html>

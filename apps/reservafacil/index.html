@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reserva cita</title>
+<meta name="theme-color" content="#7c3aed">
+<link rel="manifest" href="manifest.json">
+<script src="../shared/manifest.js?v=d6c4bb8"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #7c3aed;
+    --bg: #f7f6f9;
+    --card: #ffffff;
+    --text: #1c1a22;
+    --muted: #747080;
+    --border: #e6e3ec;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: 110px; }
+  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+
+  .hero { background: var(--brand); color: #fff; padding: 22px 0 26px; }
+  .hero.has-cover { padding-top: 96px; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+  .logo { overflow: hidden; }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 1.7rem; }
+  .brand h1 { font-size: 1.35rem; line-height: 1.15; }
+  .brand p { opacity: .85; font-size: .9rem; }
+  .langs { display: flex; gap: 4px; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
+  .langs button { padding: 5px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; text-transform: uppercase; opacity: .75; }
+  .langs button.on { background: #fff; color: var(--brand); opacity: 1; }
+  .hero-links { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .hero.compact { padding: 14px 0 14px; }
+  main.enter { animation: step-in .28s ease both; }
+  @keyframes step-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  button, .pill { transition: transform .12s ease, box-shadow .12s ease; }
+  button:active { transform: scale(.97); }
+  @media (prefers-reduced-motion: reduce) { main.enter { animation: none; } button:active { transform: none; } }
+  .hero.compact.has-cover { padding-top: 14px; }
+  .gal { display: flex; gap: 10px; overflow-x: auto; padding: 2px 0 12px; scroll-snap-type: x mandatory; }
+  .gal-i { flex: 0 0 72%; max-width: 320px; aspect-ratio: 4 / 3; border-radius: 16px; background: var(--bg) center / cover no-repeat; scroll-snap-align: start; }
+  .gal-add { align-items: center; justify-content: center; flex-basis: 40%; border: 2px dashed var(--line, #ccc); font-weight: 700; color: var(--muted, #666); }
+  .hero.compact .hero-links, .hero.compact .brand p { display: none; }
+  .hero.compact .demo-back { display: none !important; }
+  .hero.compact .logo { width: 40px; height: 40px; font-size: 1.3rem; }
+  .hero.compact .brand h1 { font-size: 1.1rem; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.18); padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 500; color: #fff; }
+
+  /* Passos */
+  .steps { display: flex; gap: 6px; padding: 18px 0 4px; }
+  .steps span { flex: 1; height: 4px; border-radius: 4px; background: var(--border); }
+  .steps span.on { background: var(--brand); }
+  .step-title { display: flex; align-items: center; gap: 10px; margin: 12px 0 12px; }
+  main > .backbtn:first-child, .steps + .backbtn { margin-top: 16px; }
+  .step-title h2 { font-size: 1.2rem; }
+  .backbtn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; min-height: 44px; border-radius: 999px; background: var(--card); border: 2px solid var(--border); font-size: 1rem; font-weight: 700; color: inherit; flex-shrink: 0; }
+  .cat { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+
+  .me { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+  .me-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 1.1rem; }
+  .me .primary { margin: 0; }
+  .sms { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-top: 14px; }
+  .sms h3 { margin: 0 0 6px; }
+  .sms input { font-size: 1.4rem; letter-spacing: .3em; text-align: center; }
+  .sms-links { display: flex; justify-content: space-between; margin-top: 12px; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; font-size: .85rem; cursor: pointer; }
+  .me:not(:has(.primary)) .me-top { margin-bottom: 0; }
+  .opt { width: 100%; display: flex; gap: 14px; align-items: center; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; transition: border-color .15s; }
+  .opt:hover { border-color: var(--brand); }
+  .emoji { width: 52px; height: 52px; flex-shrink: 0; border-radius: 12px; background: var(--bg); display: grid; place-items: center; font-size: 1.6rem; }
+  .opt .info { flex: 1; min-width: 0; }
+  .opt h3 { font-size: 1rem; }
+  .opt p { font-size: .86rem; color: var(--muted); margin-top: 2px; }
+  .opt .side { text-align: right; white-space: nowrap; }
+  .opt .side b { display: block; }
+  .opt .side small { color: var(--muted); }
+
+  .summary { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; font-size: .9rem; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
+  .summary b { color: var(--text); }
+
+  .days { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+  .days::-webkit-scrollbar { display: none; }
+  .day { flex-shrink: 0; width: 62px; padding: 10px 0; border-radius: 14px; background: var(--card); border: 1px solid var(--border); text-align: center; }
+  .day small { display: block; font-size: .72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .day b { font-size: 1.25rem; display: block; }
+  .day i { font-style: normal; font-size: .72rem; color: var(--muted); }
+  .day.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .day.on small, .day.on i { color: rgba(255,255,255,.85); }
+  .day:disabled { opacity: .4; cursor: default; }
+  .month { font-weight: 700; margin: 6px 0 8px; }
+  .month::first-letter, .summary b::first-letter { text-transform: uppercase; }
+
+  .slots-label { font-size: .85rem; font-weight: 700; color: var(--muted); margin: 14px 0 8px; }
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .slot { padding: 11px 0; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-weight: 700; }
+  .slot:hover { border-color: var(--brand); color: var(--brand); }
+  .empty { text-align: center; color: var(--muted); padding: 26px 10px; background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius); }
+
+  label { display: block; font-size: .85rem; font-weight: 700; margin: 14px 0 6px; }
+  input, textarea { width: 100%; font: inherit; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+  input:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+  .primary { width: 100%; background: var(--brand); color: #fff; padding: 16px; border-radius: 14px; font-weight: 700; font-size: 1rem; margin-top: 18px; }
+  .primary:disabled { opacity: .5; }
+  .ghost { width: 100%; padding: 14px; border-radius: 14px; font-weight: 700; border: 1px solid var(--border); background: var(--card); margin-top: 10px; }
+  .hint { color: var(--muted); font-size: .85rem; margin-top: 10px; }
+  .err { color: #b91c1c; font-size: .9rem; margin-top: 10px; }
+
+  .done { text-align: center; padding: 28px 0 6px; }
+  .done .big { font-size: 3.4rem; }
+  .done h2 { margin: 8px 0 4px; }
+  .done p { color: var(--muted); }
+  .ticket { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-top: 18px; text-align: left; }
+  .ticket div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .ticket div:last-child { border: 0; }
+  .ticket span { color: var(--muted); }
+  .code { font-family: ui-monospace, monospace; letter-spacing: .12em; }
+
+  .appt { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .appt small { color: var(--muted); display: block; }
+  .appt.cancel { opacity: .5; }
+  .link-danger { color: #b91c1c; font-weight: 700; font-size: .88rem; }
+
+  footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 30px 0 10px; }
+  .error { padding: 60px 20px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="../shared/config.js?v=d6c4bb8"></script>
+<script src="../shared/remote.js?v=d6c4bb8"></script>
+<script src="../shared/inline-edit.js?v=d6c4bb8"></script>
+<script src="core.js?v=d6c4bb8"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('c') || 'demo';
+
+  const UI = {
+    ca: {
+      book: 'Reserva la teva cita', myAppts: 'Les meves cites', chooseService: 'Quin servei vols?', chooseStaff: 'Amb qui?', any: 'Qualsevol professional',
+      anyHint: 'Et donem la primera hora lliure', chooseTime: 'Tria dia i hora', morning: 'Matí', afternoon: 'Tarda', closed: 'Tancat',
+      noSlots: 'No queda cap hora lliure aquest dia. Prova un altre dia.', yourData: 'Les teves dades', name: 'Nom i cognom', phone: 'Telèfon',
+      email: 'Email (opcional)', emailHint: "Per si el negoci t'ha d'avisar d'algun canvi en la cita.", emailHintRemote: "T'hi enviem la confirmació i un fitxer per afegir la cita al calendari.", mailed: m => `📧 T'hem enviat la confirmació a ${m}.`, note: 'Algun comentari?', notePh: 'Ex: tinc els cabells molt llargs…',
+      confirm: 'Confirmar la cita', taken: 'Ui! Algú acaba d\'agafar aquesta hora. Tria\'n una altra.', done: 'Cita confirmada!', doneHint: 'T\'esperem. Si no pots venir, cancel·la-la des de "Les meves cites".',
+      service: 'Servei', with: 'Amb', when: 'Quan', price: 'Preu', code: 'Codi', addCal: '📅 Afegir al calendari', another: 'Fer una altra reserva', back: 'Tornar',
+      lookup: 'Escriu el telèfon amb què vas reservar i el codi de 4 lletres de la reserva (surt a la confirmació i al correu).', codeLbl: 'Codi de la reserva', search: 'Buscar les meves cites', none: 'No hem trobat cap cita pendent. Revisa el telèfon i el codi.',
+      cancel: 'Cancel·lar', cancelQ: 'Segur que vols cancel·lar aquesta cita?', cancelled: 'Cancel·lada', min: 'min', from: 'Durada',
+      hello: n => `Hola, ${n}! 👋`, usual: s => `🔁 Reservar el de sempre: ${s}`, notYou: 'No ets tu?',
+      smsTitle: '📱 Confirma el teu telèfon', smsText: p => `T'hem enviat un codi per SMS al <b>${p}</b>. Escriu-lo aquí (només cal el primer cop).`,
+      smsCode: 'Codi', smsOk: 'Confirmar i reservar', smsResend: 'Tornar a enviar el codi', smsChange: 'Canviar el telèfon', smsBad: 'El codi no és correcte. Torna-ho a provar.',
+      smsMany: 'Has demanat massa codis. Truca a la barberia per reservar.', smsBusy: 'Ara mateix no podem enviar SMS. Torna-ho a provar més tard o truca per reservar.', smsPhone: 'Aquest telèfon no sembla correcte.', smsSent: 'Codi enviat ✅'
+    },
+    es: {
+      book: 'Reserva tu cita', myAppts: 'Mis citas', chooseService: '¿Qué servicio quieres?', chooseStaff: '¿Con quién?', any: 'Cualquier profesional',
+      anyHint: 'Te damos la primera hora libre', chooseTime: 'Elige día y hora', morning: 'Mañana', afternoon: 'Tarde', closed: 'Cerrado',
+      noSlots: 'No queda ninguna hora libre este día. Prueba otro día.', yourData: 'Tus datos', name: 'Nombre y apellido', phone: 'Teléfono',
+      email: 'Email (opcional)', emailHint: 'Por si el negocio te tiene que avisar de algún cambio en la cita.', emailHintRemote: 'Te enviamos la confirmación y un archivo para añadir la cita al calendario.', mailed: m => `📧 Te hemos enviado la confirmación a ${m}.`, note: '¿Algún comentario?', notePh: 'Ej: tengo el pelo muy largo…',
+      confirm: 'Confirmar la cita', taken: '¡Vaya! Alguien acaba de coger esta hora. Elige otra.', done: '¡Cita confirmada!', doneHint: 'Te esperamos. Si no puedes venir, cancélala desde "Mis citas".',
+      service: 'Servicio', with: 'Con', when: 'Cuándo', price: 'Precio', code: 'Código', addCal: '📅 Añadir al calendario', another: 'Hacer otra reserva', back: 'Volver',
+      lookup: 'Escribe el teléfono con el que reservaste y el código de 4 letras de la reserva (sale en la confirmación y en el correo).', codeLbl: 'Código de la reserva', search: 'Buscar mis citas', none: 'No hemos encontrado ninguna cita pendiente. Revisa el teléfono y el código.',
+      cancel: 'Cancelar', cancelQ: '¿Seguro que quieres cancelar esta cita?', cancelled: 'Cancelada', min: 'min', from: 'Duración',
+      hello: n => `¡Hola, ${n}! 👋`, usual: s => `🔁 Reservar lo de siempre: ${s}`, notYou: '¿No eres tú?',
+      smsTitle: '📱 Confirma tu teléfono', smsText: p => `Te hemos enviado un código por SMS al <b>${p}</b>. Escríbelo aquí (solo hace falta la primera vez).`,
+      smsCode: 'Código', smsOk: 'Confirmar y reservar', smsResend: 'Volver a enviar el código', smsChange: 'Cambiar el teléfono', smsBad: 'El código no es correcto. Vuelve a probar.',
+      smsMany: 'Has pedido demasiados códigos. Llama al negocio para reservar.', smsBusy: 'Ahora mismo no podemos enviar SMS. Vuelve a probar más tarde o llama para reservar.', smsPhone: 'Este teléfono no parece correcto.', smsSent: 'Código enviado ✅'
+    }
+  };
+
+  let client, lang;
+  let state = { step: 'service', serviceId: null, staffId: null, date: null, time: null, appt: null, lookupPhone: '' };
+  const $ = id => document.getElementById(id);
+  const t = key => UI[lang][key];
+  // Perfil lleuger: el nom, el telèfon i l'últim servei es guarden en aquest mòbil (sense compte ni contrasenya)
+  const ME_KEY = 'reservafacil:me:' + slug;
+  const me = () => { try { return JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch (_) { return null; } };
+  const saveMe = v => { try { localStorage.setItem(ME_KEY, JSON.stringify(v)); } catch (_) {} };
+  function forgetMe() { try { localStorage.removeItem(ME_KEY); } catch (_) {} render(); }
+  // «El de sempre»: el mateix servei amb el mateix professional (si encara el fa), directe a triar dia i hora
+  function bookUsual() {
+    const m = me(), s = m && m.last && client.services.find(x => x.id === m.last.serviceId && x.active !== false);
+    if (!s) return;
+    const st = m.last.staffId && client.staff.find(x => x.id === m.last.staffId && x.services.includes(s.id));
+    if (st) go('time', { serviceId: s.id, staffId: st.id, date: null, time: null });
+    else chooseService(s.id);
+  }
+  function greeting() {
+    const m = me();
+    if (!m || !m.name) return '';
+    const s = m.last && client.services.find(x => x.id === m.last.serviceId && x.active !== false);
+    const first = esc(String(m.name).trim().split(/\s+/)[0]);
+    return `<div class="me"><div class="me-top"><b>${UI[lang].hello(first)}</b><button class="linkbtn" onclick="forgetMe()">${t('notYou')}</button></div>`
+      + (s ? `<button class="primary" onclick="bookUsual()">${esc(UI[lang].usual(tr(s.name, lang)))}</button>` : '') + `</div>`;
+  }
+  const locale = () => lang === 'es' ? 'es-ES' : 'ca-ES';
+  const service = () => client.services.find(s => s.id === state.serviceId);
+  const staffName = id => (client.staff.find(s => s.id === id) || {}).name || '';
+  const fmtDate = (iso, opts = { weekday: 'long', day: 'numeric', month: 'long' }) => fromISODate(iso).toLocaleDateString(locale(), opts);
+
+  function pickLang() {
+    const saved = (() => { try { return localStorage.getItem('reservafacil:lang'); } catch (_) { return null; } })();
+    const nav = (navigator.language || 'ca').slice(0, 2);
+    return [saved, nav].find(l => l && client.languages.includes(l)) || client.languages[0];
+  }
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem('reservafacil:lang', l); } catch (_) {}
+    document.documentElement.lang = l;
+    render();
+  }
+  function go(step, patch = {}) {
+    if (step !== state.step) history.pushState({ step }, '');
+    state = { ...state, ...patch, step }; render(); window.scrollTo({ top: 0 });
+  }
+  // El botó «enrere» del mòbil (o del navegador) torna al pas anterior en lloc de sortir de l'app.
+  window.addEventListener('popstate', e => {
+    // Després de confirmar, tirar enrere torna a l'inici (mai al formulari: evita reservar dues vegades)
+    if (state.step === 'done') state = { ...state, step: 'service', serviceId: null, staffId: null, date: null, time: null, appt: null };
+    else state = { ...state, step: (e.state && e.state.step) || 'service' };
+    render(); window.scrollTo({ top: 0 });
+  });
+
+  function header() {
+    // A partir del segon pas, capçalera petita: el que importa (dies, hores, dades) queda a dalt.
+    const compact = !['service', 'lookup'].includes(state.step);
+    return `<header ${Brand.hero(client).replace('class="hero', compact ? 'class="hero compact' : 'class="hero')}><div class="wrap">
+      <div class="hero-top">
+        <div class="brand"><div class="logo" data-ed="logo" data-et="logo">${Brand.logo(client)}</div><div><h1 data-ed="name" data-label="Nom del negoci">${esc(client.name)}</h1><p data-ed="tagline" data-et="tr" data-label="Frase de presentació">${esc(tr(client.tagline, lang))}</p></div></div>
+        ${client.languages.length > 1 ? `<div class="langs">${client.languages.map(l => `<button class="${l === lang ? 'on' : ''}" onclick="setLang('${l}')">${l}</button>`).join('')}</div>` : ''}
+      </div>
+      <div class="hero-links">
+        <button class="pill" onclick="go('service')">📅 ${t('book')}</button>
+        <button class="pill" onclick="go('lookup')">👤 ${t('myAppts')}</button>
+        ${client.address ? `<span class="pill" data-ed="address" data-label="Adreça">📍 ${esc(client.address)}</span>` : `<span class="pill ie-only" data-ed="address" data-label="Adreça">📍 Afegir l'adreça</span>`}
+        <span class="pill ie-only" data-ed="cover" data-et="image" data-label="Foto de portada">📷 Foto de portada</span>
+      </div>
+    </div></header>`;
+  }
+
+  function progress(n) { return `<div class="steps">${[1, 2, 3, 4].map(i => `<span class="${i <= n ? 'on' : ''}"></span>`).join('')}</div>`; }
+  function title(text, backTo) {
+    return `${backTo ? `<button class="backbtn" onclick="history.state && history.state.step ? history.back() : go('${backTo}')">← ${t('back')}</button>` : ''}<div class="step-title"><h2>${text}</h2></div>`;
+  }
+  function summary() {
+    const s = service();
+    const parts = [];
+    if (s) parts.push(`<span>${esc(s.emoji)} <b>${esc(tr(s.name, lang))}</b> · ${s.duration} ${t('min')} · ${fmtPrice(s.price)}</span>`);
+    if (state.staffId) parts.push(`<span>${t('with')} <b>${state.staffId === 'any' ? t('any') : esc(staffName(state.staffId))}</b></span>`);
+    if (state.date && state.time) parts.push(`<span><b>${esc(fmtDate(state.date))}</b> · ${state.time}</span>`);
+    return parts.length ? `<div class="summary">${parts.join('')}</div>` : '';
+  }
+
+  function viewService() {
+    const active = client.services.filter(s => s.active !== false);
+    // data-ed: el que el propietari pot canviar tocant-ho en mode edició (shared/inline-edit.js)
+    const si = s => client.services.indexOf(s);
+    return progress(1) + greeting() + title(t('chooseService')) + client.categories.map((c, ci) => {
+      const list = active.filter(s => s.cat === c.id);
+      if (!list.length) return '';
+      return `<div class="cat"><span data-ed="categories.${ci}.name" data-et="tr" data-label="Nom de la categoria">${esc(tr(c.name, lang))}</span></div>` + list.map(s => `
+        <button class="opt" onclick="chooseService('${s.id}')">
+          <div class="emoji" data-ed="services.${si(s)}.emoji" data-et="emoji" data-label="Icona del servei">${esc(s.emoji)}</div>
+          <div class="info"><h3 data-ed="services.${si(s)}.name" data-et="tr" data-label="Nom del servei">${esc(tr(s.name, lang))}</h3><p data-ed="services.${si(s)}.desc" data-et="long" data-label="Descripció del servei">${esc(tr(s.desc, lang))}</p></div>
+          <div class="side"><b data-ed="services.${si(s)}.price" data-et="price" data-label="Preu (€)">${fmtPrice(s.price)}</b><small data-ed="services.${si(s)}.duration" data-et="number" data-label="Durada (minuts)">${s.duration} ${t('min')}</small></div>
+        </button>`).join('') + `<button class="ie-only ie-addbtn" data-ie-add="services" data-cat="${c.id}" data-kind="service">➕ Afegir un servei</button>`;
+    }).join('') + gallery();
+  }
+
+  // Fotos del local (galeria). El propietari n'afegeix, en canvia o en treu en mode editar.
+  function gallery() {
+    const all = Array.isArray(client.gallery) ? client.gallery : [];
+    const pics = all.map((u, i) => [u, i]).filter(([u]) => u);
+    const head = ({ es: '📸 Fotos', en: '📸 Photos', fr: '📸 Photos' })[lang] || '📸 Fotos';
+    return `<div class="cat${pics.length ? '' : ' ie-only'}">${head}</div><div class="gal">`
+      + pics.map(([u, i]) => `<div class="gal-i" role="img" aria-label="${esc(client.name)}" data-ed="gallery.${i}" data-et="image" data-label="Foto del local" style="background-image:url('${esc(u)}')"></div>`).join('')
+      + `<span class="gal-i gal-add ie-only" data-ed="gallery.${all.length}" data-et="image" data-label="Afegir una foto">📷 Afegir foto</span></div>`;
+  }
+
+  // Si només hi ha una persona que fa el servei, no cal preguntar "amb qui".
+  function chooseService(id) {
+    const list = client.staff.filter(s => s.services.includes(id));
+    if (list.length === 1) go('time', { serviceId: id, staffId: list[0].id, date: null, time: null });
+    else go('staff', { serviceId: id, staffId: null, date: null, time: null });
+  }
+  const singleStaff = () => client.staff.filter(s => s.services.includes(state.serviceId)).length === 1;
+
+  function viewStaff() {
+    const list = client.staff.filter(s => s.services.includes(state.serviceId));
+    const ed = (i, k, et, label) => i < 0 ? '' : ` data-ed="staff.${i}.${k}" data-et="${et}" data-label="${label}"`;
+    const opt = (id, avatar, name, sub, i = -1) => `
+      <button class="opt" onclick="go('time', { staffId: '${id}', date: null, time: null })">
+        <div class="emoji"${ed(i, 'avatar', 'emoji', 'Icona')}>${avatar}</div><div class="info"><h3${ed(i, 'name', 'text', 'Nom')}>${esc(name)}</h3><p${ed(i, 'role', 'tr', 'Què fa')}>${esc(sub)}</p></div><div class="side">›</div>
+      </button>`;
+    return progress(2) + title(t('chooseStaff'), 'service') + summary() + '<div style="height:12px"></div>' +
+      (list.length > 1 ? opt('any', '✨', t('any'), t('anyHint')) : '') +
+      list.map(s => opt(s.id, esc(s.avatar), s.name, tr(s.role, lang), client.staff.indexOf(s))).join('');
+  }
+
+  function viewTime() {
+    const appts = Store.getAppts(slug);
+    const today = new Date();
+    const days = [];
+    for (let i = 0; i < (client.daysAhead || 21); i++) {
+      const iso = toISODate(addDays(today, i));
+      days.push({ iso, n: availableSlots(client, appts, iso, state.serviceId, state.staffId).length });
+    }
+    if (!state.date || !days.some(d => d.iso === state.date && d.n)) {
+      const first = days.find(d => d.n);
+      state.date = first ? first.iso : days[0].iso;
+    }
+    const slots = availableSlots(client, appts, state.date, state.serviceId, state.staffId);
+    const group = (label, list) => list.length ? `<div class="slots-label">${label}</div><div class="slots">${list.map(s =>
+      `<button class="slot" onclick="go('data', { time: '${s.time}', slotStaff: ${JSON.stringify(s.staffIds).replace(/"/g, '&quot;')} })">${s.time}</button>`).join('')}</div>` : '';
+    return progress(3) + title(t('chooseTime'), singleStaff() ? 'service' : 'staff') + summary() +
+      `<div class="month">${esc(fmtDate(state.date, { month: 'long', year: 'numeric' }))}</div>
+       <div class="days">${days.map(d => {
+         const dt = fromISODate(d.iso);
+         return `<button class="day ${d.iso === state.date ? 'on' : ''}" ${d.n ? '' : 'disabled'} onclick="state.date='${d.iso}'; render()">
+           <small>${esc(dt.toLocaleDateString(locale(), { weekday: 'short' }))}</small><b>${dt.getDate()}</b><i>${d.n ? '' : t('closed')}</i></button>`;
+       }).join('')}</div>` +
+      (slots.length
+        ? group(t('morning'), slots.filter(s => toMin(s.time) < 14 * 60)) + group(t('afternoon'), slots.filter(s => toMin(s.time) >= 14 * 60))
+        : `<div class="empty">${t('noSlots')}</div>`);
+  }
+
+  function viewData() {
+    return progress(4) + title(t('yourData'), 'time') + summary() + `
+      <form id="f" autocomplete="on">
+        <label for="n">${t('name')}</label><input id="n" name="name" required autocomplete="name" value="${esc((me() || {}).name || '')}">
+        <label for="p">${t('phone')}</label><input id="p" name="tel" type="tel" required autocomplete="tel" inputmode="tel" value="${esc((me() || {}).phone || '')}">
+        <label for="e">${t('email')}</label><input id="e" name="email" type="email" autocomplete="email" value="${esc((me() || {}).email || '')}">
+        <p class="hint">${t(Store.remote ? 'emailHintRemote' : 'emailHint')}</p>
+        <label for="note">${t('note')}</label><textarea id="note" rows="2" placeholder="${esc(t('notePh'))}"></textarea>
+        <div id="ferr"></div>
+        <button class="primary" type="submit">${t('confirm')}</button>
+      </form>`;
+  }
+
+  let sending = false;
+  async function submitData(e) {
+    e.preventDefault();
+    if (sending) return;
+    const s = service();
+    // Amb "qualsevol", s'assigna el professional lliure amb menys feina aquell dia.
+    const appts = Store.getAppts(slug);
+    const candidates = state.staffId === 'any' ? (state.slotStaff || []) : [state.staffId];
+    const load = id => appts.filter(a => a.staffId === id && a.date === state.date && BLOCKING.has(a.status)).length;
+    const staffId = [...candidates].sort((a, b) => load(a) - load(b))[0];
+    sending = true;
+    $('f').querySelector('button[type=submit]').disabled = true;
+    const appt = staffId && await Store.addAppt(client, {
+      serviceId: s.id, serviceName: tr(s.name, 'ca'), staffId, date: state.date, time: state.time, duration: s.duration, price: s.price,
+      customer: { name: $('n').value.trim(), phone: $('p').value.trim(), email: $('e').value.trim() }, note: $('note').value.trim(), source: 'online', lang
+    }).catch(() => null);
+    sending = false;
+    if ($('f')) $('f').querySelector('button[type=submit]').disabled = false;
+    if (appt && appt.verify) return askCode();
+    if (!appt) { $('ferr').innerHTML = `<p class="err">${t('taken')}</p>`; setTimeout(() => go('time', { time: null }), 1600); return; }
+    const who = $('n').value.trim();
+    saveMe({ name: who, phone: $('p').value.trim(), email: $('e').value.trim(), last: { serviceId: s.id, staffId: state.staffId === 'any' ? null : staffId } });
+    go('done', { appt });
+    toNative({ type: 'booked', name: who, id: appt.id, date: appt.date, time: appt.time, duration: appt.duration || s.duration, service: tr(s.name, lang), business: client.name, lang });
+    sendMail(appt);
+  }
+  // Número nou en un negoci que demana verificar: codi per SMS i, quan és bo, es torna a enviar la reserva.
+  async function askCode(resend) {
+    const phone = $('p').value.trim();
+    const box = $('ferr');
+    const r = await Remote.sms({ action: 'send', slug, phone, lang });
+    if (r.verified) return submitData(new Event('submit'));
+    if (r.error) { box.innerHTML = `<p class="err">${t(r.error === 'too_many' ? 'smsMany' : r.error === 'bad_phone' ? 'smsPhone' : 'smsBusy')}</p>`; return; }
+    $('f').querySelector('button[type=submit]').hidden = true;
+    box.innerHTML = `<div class="sms"><h3>${t('smsTitle')}</h3><p>${UI[lang].smsText(esc(phone))}</p>
+      <label for="sc">${t('smsCode')}</label><input id="sc" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+      <p id="sce" class="err" hidden></p>
+      <button class="primary" type="button" id="scok">${t('smsOk')}</button>
+      <div class="sms-links"><button type="button" class="linkbtn" id="scre">${t('smsResend')}</button><button type="button" class="linkbtn" id="scch">${t('smsChange')}</button></div></div>`;
+    if (resend) { const ok = $('sce'); ok.hidden = false; ok.className = 'hint'; ok.textContent = t('smsSent'); }
+    $('sc').focus();
+    $('scch').onclick = () => { box.innerHTML = ''; $('f').querySelector('button[type=submit]').hidden = false; $('p').focus(); };
+    $('scre').onclick = () => askCode(true);
+    $('scok').onclick = async () => {
+      const b = $('scok'); b.disabled = true;
+      const c = await Remote.sms({ action: 'check', slug, phone, code: $('sc').value });
+      b.disabled = false;
+      if (!c.verified) { const e = $('sce'); e.hidden = false; e.className = 'err'; e.textContent = t('smsBad'); return; }
+      box.innerHTML = ''; $('f').querySelector('button[type=submit]').hidden = false;
+      submitData(new Event('submit'));
+    };
+  }
+
+  // Confirmació per correu (si el client n'ha posat). Ho diu a la pantalla quan s'ha enviat.
+  let mailNote = '';
+  async function sendMail(a) {
+    mailNote = '';
+    const em = a && a.customer && (a.customer.email || '').trim();
+    if (!a || !Store.remote || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em || '')) return;
+    const r = await Store.mailAppt(slug, a.id).catch(() => null);
+    if (r && r.ok && state.appt && state.appt.id === a.id) { mailNote = t('mailed', em); render(); }
+  }
+
+  function viewDone() {
+    const a = state.appt;
+    const s = client.services.find(x => x.id === a.serviceId);
+    return `<div class="done"><div class="big">🎉</div><h2>${t('done')}</h2><p>${t('doneHint')}</p>${mailNote ? `<p class="hint" style="margin-top:8px">${esc(mailNote)}</p>` : ''}</div>
+      <div class="ticket">
+        <div><span>${t('service')}</span><b>${esc(tr(s && s.name, lang) || a.serviceName)}</b></div>
+        <div><span>${t('with')}</span><b>${esc(staffName(a.staffId))}</b></div>
+        <div><span>${t('when')}</span><b>${esc(fmtDate(a.date))} · ${a.time}</b></div>
+        <div><span>${t('price')}</span><b>${fmtPrice(a.price)}</b></div>
+        <div><span>${t('code')}</span><b class="code">${a.code}</b></div>
+      </div>
+      <button class="primary" onclick="downloadIcs()">${t('addCal')}</button>
+      <button class="ghost" onclick="go('service', { serviceId: null, staffId: null, date: null, time: null, appt: null })">${t('another')}</button>`;
+  }
+
+  function downloadIcs() {
+    const a = state.appt;
+    const s = client.services.find(x => x.id === a.serviceId);
+    // A l'app pròpia del negoci (App Store): la cita s'afegeix directament al calendari del mòbil
+    if (/NativeCalendar/.test(navigator.userAgent) && window.ReactNativeWebView) {
+      return toNative({ type: 'calendar', title: `${tr(s && s.name, lang) || a.serviceName} · ${client.name}`, date: a.date, time: a.time, duration: a.duration || (s && s.duration) || 30, location: client.address || '' });
+    }
+    const blob = new Blob([icsFor(client, a, tr(s && s.name, lang) || a.serviceName)], { type: 'text/calendar' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'cita.ics';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  function viewLookup() {
+    const phone = normPhone(state.lookupPhone);
+    const nowKey = toISODate(new Date());
+    const mine = state.mine ? state.mine
+      .filter(a => a.date >= nowKey && a.status !== 'feta' && a.status !== 'no-presentat')
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)) : [];
+    return title(t('myAppts'), 'service') + `
+      <form id="lk"><label for="lp">${t('lookup')}</label><input id="lp" type="tel" inputmode="tel" value="${esc(state.lookupPhone)}" required>
+      <label for="lc">${t('codeLbl')}</label><input id="lc" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(state.lookupCode || '')}" style="text-transform:uppercase">
+      <button class="primary" type="submit">${t('search')}</button></form>
+      <div style="margin-top:18px">${state.mine ? (mine.length ? mine.map(a => {
+        const s = client.services.find(x => x.id === a.serviceId);
+        const cancelled = a.status === 'cancel·lada';
+        return `<div class="appt ${cancelled ? 'cancel' : ''}"><div><b>${esc(fmtDate(a.date))} · ${a.time}</b>
+          <small>${esc(tr(s && s.name, lang) || a.serviceName)} · ${esc(staffName(a.staffId))} · <span class="code">${a.code}</span></small></div>
+          ${cancelled ? `<small>${t('cancelled')}</small>` : `<button class="link-danger" onclick="cancelAppt('${a.id}')">${t('cancel')}</button>`}</div>`;
+      }).join('') : `<div class="empty">${t('none')}</div>`) : ''}</div>`;
+  }
+
+  async function cancelAppt(id) {
+    if (!confirm(t('cancelQ'))) return;
+    const a = (state.mine || []).find(x => x.id === id);
+    await Store.cancelMine(slug, id, (a && a.customer && a.customer.phone) || state.lookupPhone);
+    toNative({ type: 'cancelled', id });
+    await lookup();
+  }
+  // Dins l'app pròpia del negoci (App Store), l'app posa un recordatori al mòbil per a la cita, o el treu si s'anul·la
+  function toNative(m) { try { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(m)); } catch (_) {} }
+  async function lookup() {
+    state.mine = await Store.findMine(slug, state.lookupPhone, state.lookupCode).catch(() => []);
+    render();
+  }
+
+  let shownStep = null;
+  function render() {
+    const views = { service: viewService, staff: viewStaff, time: viewTime, data: viewData, done: viewDone, lookup: viewLookup };
+    // Animació suau només quan es canvia de pas (no a cada repintat)
+    const enter = shownStep !== state.step ? ' enter' : '';
+    shownStep = state.step;
+    $('app').innerHTML = header() + `<main class="wrap${enter}">${views[state.step]()}</main>
+      <footer>${esc(client.name)} · Tanda by CreaTuApp</footer>`;
+    if ($('f')) $('f').onsubmit = submitData;
+    if ($('lk')) $('lk').onsubmit = e => { e.preventDefault(); state.lookupPhone = $('lp').value; state.lookupCode = $('lc').value; lookup(); };
+    // Les reserves fetes des d'aquest mòbil surten soles, sense escriure res
+    if ($('lk') && Store.remote && state.mine == null && !state.autoMine) { state.autoMine = true; lookup(); }
+  }
+
+  Store.loadClient(slug).then(async c => {
+    client = c;
+    if (Store.remote) Brand.homeScreen(c, false);
+    if (Store.remote) await Store.attachPublic(slug);
+    document.title = `${c.name} · Reserva`;
+    document.documentElement.style.setProperty('--brand', c.color);
+    document.querySelector('meta[name=theme-color]').content = c.color;
+    setLang(pickLang());
+    // El propietari pot canviar textos, icones, fotos i preus tocant-los (botó «✏️ Editar»)
+    InlineEdit.start({ slug, get: () => client, apply: c => { client = c; document.title = `${c.name} · Reserva`; render(); } });
+    // Si el negoci canvia alguna cosa des del panell, les hores lliures s'actualitzen soles.
+    Store.onChange(() => { if (state.step === 'time') render(); });
+  }).catch(err => {
+    document.getElementById('app').innerHTML = err && err.message === 'not_live'
+      ? `<div class="error"><h2>${esc(err.businessName || '')}</h2><p>Les reserves online no estan disponibles ara mateix. Truca al negoci per demanar hora.</p></div>`
+      : '<div class="error"><h2>No hem trobat aquest negoci</h2><p>Revisa l\'enllaç que t\'han passat.</p></div>';
+  });
+</script>
+</body>
+</html>

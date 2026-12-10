@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Junts per Nadal · Amic Invisible i confirmació d'assistència</title>
+  <meta name="description" content="Organitza l'Amic Invisible i confirma l'assistència a les celebracions de Nadal, escapades de germans, trobades de cosins i altres esdeveniments.">
+  <meta name="theme-color" content="#0f3d2e">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="favicon.svg?v=d6c4bb8" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="nadal.css?v=d6c4bb8">
+</head>
+<body>
+  <div class="moon" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="forest" id="forest" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./">
+      <img src="favicon.svg?v=d6c4bb8" width="36" height="36" alt="">
+      <span>Junts per Nadal</span>
+    </a>
+    <nav class="topnav">
+      <a href="./?crear=amic">Amic Invisible</a>
+      <a href="./?crear=event">Esdeveniments</a>
+    </nav>
+  </header>
+
+  <div class="toast-host" role="status" aria-live="polite"></div>
+
+  <main id="app"><div class="loading">Carregant la màgia… ✨</div></main>
+
+  <footer class="footer">
+    <p>Fet amb ❤️ i una mica de màgia</p>
+    <p class="powered">Una app de <a href="../">CreaTuApp</a> · <a href="../legal/">Avís legal</a></p>
+  </footer>
+
+  <script src="../apps/shared/config.js?v=d6c4bb8"></script>
+  <script src="nadal.js?v=d6c4bb8"></script>
+</body>
+</html>

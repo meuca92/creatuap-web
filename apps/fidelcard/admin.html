@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panell · FidelCard</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest-admin.json">
+<script src="../shared/manifest.js?v=d6c4bb8"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/panel.css?v=d6c4bb8">
+<style>
+  :root { --brand: #0f766e; }
+  .scanbtn { width: 100%; padding: 22px; border-radius: 18px; background: var(--brand); color: #fff; font-weight: 800; font-size: 1.25rem; box-shadow: 0 10px 26px rgba(0,0,0,.15); }
+  .manual { display: flex; gap: 8px; margin-top: 12px; }
+  .manual input { flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; padding: 14px; border: 2px solid var(--border); border-radius: 14px; }
+  .manual button { padding: 0 18px; border-radius: 14px; background: #1c1917; color: #fff; font-weight: 700; }
+  .hits { margin-top: 10px; }
+  .hit { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-top: 8px; }
+  .hit small { color: var(--muted); display: block; }
+  .hit .pts { font-weight: 800; color: var(--brand); white-space: nowrap; }
+  .scanner video { width: 100%; border-radius: 16px; background: #000; aspect-ratio: 1; object-fit: cover; }
+  .scanner .frame { position: relative; }
+  .scanner .frame::after { content: ''; position: absolute; inset: 18%; border: 4px solid rgba(255,255,255,.85); border-radius: 18px; box-shadow: 0 0 0 999px rgba(0,0,0,.25); }
+  /* Targeta oberta a la caixa */
+  .cc { margin-top: 16px; background: #fff; border: 2px solid var(--brand); border-radius: 20px; padding: 16px; }
+  .cc .h { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .cc .h b { font-size: 1.25rem; }
+  .cc .h small { color: var(--muted); display: block; }
+  .cc .big { text-align: right; }
+  .cc .big b { font-size: 2.4rem; line-height: 1; color: var(--brand); display: block; }
+  .add { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .add button { padding: 16px 8px; border-radius: 14px; font-weight: 800; font-size: 1.05rem; background: color-mix(in srgb, var(--brand) 12%, #fff); color: #1c1917; border: 1px solid color-mix(in srgb, var(--brand) 30%, #fff); }
+  .add button.main { background: var(--brand); color: #fff; grid-column: 1 / -1; font-size: 1.2rem; padding: 18px; }
+  .euro { display: flex; gap: 8px; margin-top: 14px; }
+  .euro input { flex: 1; min-width: 0; font: inherit; font-size: 1.4rem; font-weight: 800; padding: 14px; border: 2px solid var(--border); border-radius: 14px; }
+  .euro button { padding: 0 16px; border-radius: 14px; background: var(--brand); color: #fff; font-weight: 800; font-size: 1.05rem; }
+  .sec-t { font-weight: 800; margin: 16px 0 6px; }
+  .opt { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .opt small { color: var(--muted); display: block; }
+  .opt button { padding: 10px 14px; border-radius: 12px; font-weight: 800; background: var(--brand); color: #fff; white-space: nowrap; }
+  .opt button:disabled { background: #e7e5e4; color: #78716c; }
+  .log { font-size: .9rem; display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--border); }
+  .log b.plus { color: #15803d; } .log b.minus { color: #b91c1c; }
+  .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 14px; }
+  .stats3 div { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: center; }
+  .stats3 b { display: block; font-size: 1.6rem; line-height: 1.1; }
+  .stats3 small { color: var(--muted); font-weight: 700; }
+  .setrow { display: grid; grid-template-columns: 44px 1fr 80px 40px; gap: 6px; margin-top: 8px; align-items: center; }
+  .setrow input { width: 100%; font: inherit; padding: 10px; border: 2px solid var(--border); border-radius: 10px; }
+  .setrow .em { height: 44px; border-radius: 10px; background: #fff; border: 2px solid var(--border); font-size: 1.3rem; }
+  .setrow .x { height: 44px; border-radius: 10px; background: #fee2e2; color: #991b1b; font-weight: 800; }
+  .seg2 { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg2 button { padding: 12px 14px; border-radius: 12px; border: 2px solid var(--border); background: #fff; font-weight: 700; }
+  .seg2 button.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, #fff); }
+  .cpbox { background: #fff; border: 2px dashed color-mix(in srgb, var(--brand) 45%, #fff); border-radius: 16px; padding: 12px 14px; margin-top: 10px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .cpbox small { color: var(--muted); display: block; }
+  .cpbox.off { opacity: .55; }
+  /* En imprimir la pestanya QR, només el cartell */
+  @media print { body * { visibility: hidden !important; } #poster, #poster * { visibility: visible !important; } #poster { position: absolute; left: 0; top: 0; width: 100%; border: 0 !important; } }
+</style>
+</head>
+<body class="locked">
+<header class="p-top"><div class="wrap">
+  <div class="p-brand"><div class="p-logo" id="logo">⭐</div><div><b id="bname">…</b><small>Panell de punts</small></div></div>
+  <div class="p-actions">
+    <a id="public-link" class="hide-m" target="_blank">Targeta dels clients ↗</a>
+    <button id="reset-demo" class="hide-m" hidden onclick="resetDemo()">Reiniciar demo</button>
+    <button onclick="Panel.logout('fidelcard', slug)" aria-label="Tancar el panell">🔒</button>
+  </div>
+</div></header>
+<main class="wrap" id="main"></main>
+<nav class="p-tabbar" id="tabbar">
+  <button data-tab="caixa" class="on"><span>⭐</span>Punts</button>
+  <button data-tab="clients"><span>👥</span>Clients<i class="dot" id="dot" hidden></i></button>
+  <button data-tab="premis"><span>🎁</span>Premis</button>
+  <button data-tab="qr"><span>📱</span>QR</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+<script src="../shared/config.js?v=d6c4bb8"></script>
+<script src="../shared/remote.js?v=d6c4bb8"></script>
+<script src="core.js?v=d6c4bb8"></script>
+<script src="../shared/panel.js?v=d6c4bb8"></script>
+<script>
+  const slug = new URLSearchParams(location.search).get('c') || 'demo';
+  const L = 'ca';
+  let client, tab = 'caixa', openId = null, search = '', csearch = '', knownIds = null, setup = null;
+  const $ = id => document.getElementById(id);
+  const cards = () => Store.getCards(slug);
+  const cardBy = id => cards().find(c => c.id === id);
+  const fmtDay = ts => new Date(ts).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short' });
+  const ptsW = n => `${n} ${n === 1 ? 'punt' : 'punts'}`;
+  const ERRS = { not_enough: 'No té prou punts.', used: 'Aquest cupó ja l\'ha fet servir.', expired: 'El cupó ha caducat.', no_coupon: 'Aquest cupó ja no està actiu.', no_reward: 'Aquest premi ja no existeix.', forbidden: 'No tens permís per fer això.' };
+  const errMsg = e => { const k = Object.keys(ERRS).find(k => String(e && e.message).includes(k)); return k ? ERRS[k] : "⚠️ No s'ha pogut desar. Revisa la connexió."; };
+
+  // ---------- Punts (caixa) ----------
+  function matches(q) {
+    q = q.trim().toLowerCase(); if (!q) return [];
+    const d = normPhone(q);
+    return cards().filter(c => (c.name || '').toLowerCase().includes(q) || (d.length >= 3 && normPhone(c.phone).includes(d)) || String(c.num) === q.replace('#', '')).slice(0, 8);
+  }
+  function viewCaixa() {
+    const c = openId && cardBy(openId);
+    const hits = c ? [] : matches(search);
+    return `${Panel.trialBanner(Store.biz)}
+      <button class="scanbtn" onclick="openScanner()">📷 Escanejar la targeta del client</button>
+      <form class="manual" onsubmit="event.preventDefault();lookup()"><input id="qsearch" placeholder="O busca: nom, telèfon o número" autocomplete="off" value="${esc(search)}" oninput="search=this.value;openId=null;renderHits()"><button>Buscar</button></form>
+      <div class="hits" id="hits">${hitsHTML(hits)}</div>
+      ${c ? cardHTML(c) : !search ? `<p class="sub" style="margin-top:16px">Quan un client pagui, escaneja el QR de la seva targeta (o busca'l pel nom) i suma-li els punts.<br>Regla actual: <b>${esc(ruleLabel())}</b>.</p>` : ''}`;
+  }
+  function hitsHTML(hits) {
+    if (!search.trim() || openId) return '';
+    if (!hits.length) return `<p class="sub" style="margin-top:10px">No hi ha cap client amb «${esc(search)}».</p>`;
+    return hits.map(c => `<button class="hit" onclick="openCard('${c.id}')"><span><b>${esc(c.name)}</b><small>#${c.num} · ${esc(c.phone || '')}</small></span><span class="pts">${ptsW(c.points || 0)}</span></button>`).join('');
+  }
+  function renderHits() { $('hits').innerHTML = hitsHTML(matches(search)); }
+  function lookup() { const h = matches(search); if (h.length === 1) openCard(h[0].id); else renderHits(); }
+  function ruleLabel() { const r = rules(client); return r.mode === 'euro' ? `${r.perEuro || 1} punt${(r.perEuro || 1) == 1 ? '' : 's'} per cada euro` : `${r.perVisit || 1} punt${(r.perVisit || 1) == 1 ? '' : 's'} per visita`; }
+  function openCard(id) { openId = id; search = ''; tab = 'caixa'; render(); window.scrollTo({ top: 0 }); }
+
+  function cardHTML(c) {
+    const r = rules(client), pts = c.points || 0;
+    const rws = activeRewards(client), cps = couponsFor(client, c);
+    const lastLog = (c.log || []).slice(-4).reverse();
+    return `<div class="cc"><div class="h"><div><b>${esc(c.name)}</b><small>#${c.num} · ${esc(c.phone || '')}${c.visits ? ` · ${c.visits} visites` : ''}</small></div><div class="big"><b>${pts}</b><small>punts</small></div></div>
+      ${r.mode === 'euro'
+        ? `<div class="euro"><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Import en €"><button onclick="addEuro()">Sumar</button></div><p class="sub" style="margin-top:6px">Escriu el que ha pagat: ${esc(ruleLabel())}.</p>`
+        : `<div class="add"><button class="main" onclick="addPts(${pointsFor(client)})">＋ ${ptsW(pointsFor(client))} · Visita</button><button onclick="addPts(1)">＋1</button><button onclick="askPts()">Altres…</button></div>`}
+      ${rws.length ? `<div class="sec-t">🎁 Premis</div>${rws.map(w => `<div class="opt"><span><b>${esc(w.emoji || '🎁')} ${esc(tr(w.name, L))}</b><small>${ptsW(w.points)}${pts < w.points ? ` · li'n falten ${w.points - pts}` : ''}</small></span>
+        <button ${pts < w.points ? 'disabled' : ''} onclick="redeem('${w.id}')">Donar</button></div>`).join('')}` : ''}
+      ${cps.length ? `<div class="sec-t">🏷️ Cupons</div>${cps.map(k => `<div class="opt"><span><b>${esc(k.emoji || '🏷️')} ${esc(tr(k.title, L))}</b><small>${k.once !== false ? "D'un sol ús" : 'Es pot fer servir sempre'}</small></span><button onclick="useCoupon('${k.id}')">Fer servir</button></div>`).join('')}` : ''}
+      ${lastLog.length ? `<div class="sec-t">🕒 Últims moviments</div>${lastLog.map(l => `<div class="log"><span>${fmtDay(l.at)} · ${esc(l.note === 'welcome' ? 'Benvinguda' : l.reward ? '🎁 ' + (l.note || 'Premi') : l.coupon ? '🏷️ ' + (l.note || 'Cupó') : l.note || 'Visita')}${l.amount ? ' · ' + fmtPrice(l.amount) : ''}</span><b class="${l.d > 0 ? 'plus' : l.d < 0 ? 'minus' : ''}">${l.d > 0 ? '+' + l.d : l.d < 0 ? l.d : '✓'}</b></div>`).join('')}` : ''}
+      <div class="p-row" style="margin-top:14px"><button class="p-btn sec" onclick="openId=null;render()">Tancar</button><button class="p-btn sec" onclick="fixPts()">Corregir punts</button></div></div>`;
+  }
+  // A la caixa es toca de pressa: un doble toc no ha de sumar (o donar) dues vegades.
+  let busy = false;
+  async function guard(fn) { if (busy) return; busy = true; try { await fn(); } finally { setTimeout(() => { busy = false; }, 600); } }
+  async function addPts(n, note, amount) {
+    if (!n) return Panel.toast('Ha de ser com a mínim 1 punt.');
+    if (busy) return;
+    let ok = false;
+    await guard(async () => { try { await Store.addPoints(slug, openId, n, note, amount); ok = true; } catch (e) { Panel.toast(errMsg(e)); } });
+    if (!ok) return;
+    Panel.beep(); Panel.toast(`⭐ +${ptsW(n)} per a ${cardBy(openId).name}`); render();
+  }
+  function addEuro() {
+    const v = parseFloat(String($('amount').value).replace(',', '.'));
+    if (!(v > 0)) return Panel.toast("Escriu l'import que ha pagat.");
+    const n = pointsFor(client, v);
+    if (!n) return Panel.toast(`Amb ${fmtPrice(v)} encara no arriba a 1 punt.`);
+    addPts(n, null, Math.round(v * 100) / 100);
+  }
+  function askPts() {
+    Panel.modal(`<h3>Quants punts?</h3><input id="np" type="number" inputmode="numeric" min="1" max="1000" value="2" style="width:100%;font:inherit;font-size:1.4rem;padding:12px;border:2px solid var(--border);border-radius:12px">
+      <div class="p-row"><button class="p-btn sec" onclick="Panel.closeModal()">Tornar</button><button class="p-btn main" onclick="const n=parseInt($('np').value)||0;Panel.closeModal();if(n>0)addPts(Math.min(1000,n))">Sumar</button></div>`);
+  }
+  function fixPts() {
+    const c = cardBy(openId);
+    Panel.modal(`<h3>Corregir punts</h3><p>Ara en té <b>${c.points || 0}</b>. Escriu quants n'hi vols treure (per exemple, si t'has equivocat).</p>
+      <input id="fp" type="number" inputmode="numeric" min="1" max="${c.points || 0}" value="1" style="width:100%;font:inherit;font-size:1.4rem;padding:12px;border:2px solid var(--border);border-radius:12px">
+      <div class="p-row"><button class="p-btn sec" onclick="Panel.closeModal()">Tornar</button><button class="p-btn bad" onclick="doFix()">Treure punts</button></div>`);
+  }
+  async function doFix() {
+    const n = Math.min(parseInt($('fp').value) || 0, (cardBy(openId) || {}).points || 0); Panel.closeModal();
+    if (n <= 0) return;
+    try { await Store.addPoints(slug, openId, -n, 'Correcció'); } catch (e) { return Panel.toast(errMsg(e)); }
+    Panel.toast(`Fet: -${ptsW(n)}`); render();
+  }
+  function redeem(id) {
+    const w = (client.rewards || []).find(x => x.id === id), c = cardBy(openId);
+    Panel.ask(`Donar «${tr(w.name, L)}»?`, `Es restaran ${ptsW(w.points)} a ${c.name}.`, 'Sí, donar-lo', async () => {
+      if (busy) return;
+      let ok = false;
+      await guard(async () => { try { await Store.redeem(slug, openId, id); ok = true; } catch (e) { Panel.toast(errMsg(e)); } });
+      if (ok) { Panel.toast(`🎁 Premi donat a ${c.name}`); render(); }
+    }, false);
+  }
+  async function useCoupon(id) {
+    if (busy) return;
+    let ok = false;
+    await guard(async () => { try { await Store.useCoupon(slug, openId, id); ok = true; } catch (e) { Panel.toast(errMsg(e)); } });
+    if (ok) { Panel.toast('🏷️ Cupó fet servir'); render(); }
+  }
+
+  // Escàner amb la càmera (jsQR). Cal https (o localhost).
+  let stream = null, scanning = false;
+  async function openScanner() {
+    Panel.modal(`<div class="scanner"><h3>📷 Apunta al QR de la targeta</h3><div class="frame"><video id="cam" playsinline muted></video></div><canvas id="cv" hidden></canvas>
+      <p id="scanmsg" style="margin-top:8px">Obrint la càmera…</p><div class="p-row"><button class="p-btn sec" onclick="closeScanner()">Tancar</button></div></div>`);
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      const v = $('cam'); v.srcObject = stream; await v.play(); scanning = true; $('scanmsg').textContent = 'Posa el QR dins del quadre.';
+      requestAnimationFrame(tick);
+    } catch (_) { $('scanmsg').textContent = 'No es pot obrir la càmera. Dona permís a la càmera o busca el client pel nom.'; }
+  }
+  function tick() {
+    if (!scanning) return;
+    const v = $('cam'), cv = $('cv');
+    if (v && v.readyState >= 2 && window.jsQR) {
+      cv.width = v.videoWidth; cv.height = v.videoHeight;
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(v, 0, 0);
+      const img = g.getImageData(0, 0, cv.width, cv.height);
+      const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+      if (code && code.data) { closeScanner(); scanned(code.data); return; }
+    }
+    requestAnimationFrame(tick);
+  }
+  function closeScanner() { scanning = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; Panel.closeModal(); }
+  function scanned(txt) {
+    const id = String(txt).startsWith('FID:') ? String(txt).slice(4) : null;
+    const c = id && cardBy(id);
+    if (!c) { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); return Panel.toast('❌ Aquest QR no és una targeta d\'aquest negoci.'); }
+    openCard(c.id);
+  }
+
+  // ---------- Clients ----------
+  function viewClients() {
+    const list = cards().slice().sort((a, b) => (b.lastVisit || b.createdAt || 0) - (a.lastVisit || a.createdAt || 0));
+    const monthAgo = Date.now() - 30 * 864e5;
+    const active = list.filter(c => (c.lastVisit || 0) > monthAgo).length;
+    const given = list.reduce((s, c) => s + (c.log || []).filter(l => l.at > monthAgo && l.reward).length, 0);
+    const q = csearch.trim().toLowerCase(), d = normPhone(q);
+    const shown = list.filter(c => !q || (c.name || '').toLowerCase().includes(q) || (d.length >= 3 && normPhone(c.phone).includes(d)));
+    return `${Panel.trialBanner(Store.biz)}<h2>Clients</h2><p class="sub">Tots els que s'han fet la targeta.</p>
+      <div class="stats3"><div><b>${list.length}</b><small>targetes</small></div><div><b>${active}</b><small>han vingut (30 dies)</small></div><div><b>${given}</b><small>premis (30 dies)</small></div></div>
+      <input id="csearch" class="p-search" placeholder="Buscar per nom o telèfon" value="${esc(csearch)}" oninput="csearch=this.value;$('clist').innerHTML=clientRows()" style="width:100%;font:inherit;padding:12px;border:2px solid var(--border);border-radius:12px">
+      <div id="clist">${clientRows(shown)}</div>`;
+  }
+  function clientRows(shown) {
+    if (!shown) { const q = csearch.trim().toLowerCase(), d = normPhone(q); shown = cards().slice().sort((a, b) => (b.lastVisit || b.createdAt || 0) - (a.lastVisit || a.createdAt || 0)).filter(c => !q || (c.name || '').toLowerCase().includes(q) || (d.length >= 3 && normPhone(c.phone).includes(d))); }
+    if (!shown.length) return `<div class="empty"><span>⭐</span>${cards().length ? 'Cap client amb aquesta cerca.' : 'Encara no hi ha cap targeta. Posa el QR de la pestanya «QR» al taulell perquè els clients se la facin.'}</div>`;
+    return shown.map(c => `<div class="hit"><span onclick="openCard('${c.id}')" style="flex:1;cursor:pointer"><b>${esc(c.name)}</b><small>#${c.num} · ${esc(c.phone || '')} · ${c.lastVisit ? 'última visita ' + fmtDay(c.lastVisit) : 'alta ' + fmtDay(c.createdAt)}</small></span>
+      <span class="pts" onclick="openCard('${c.id}')" style="cursor:pointer">${ptsW(c.points || 0)}</span><button class="linkbtn" onclick="delCard('${c.id}')" aria-label="Esborrar">🗑️</button></div>`).join('');
+  }
+  function delCard(id) {
+    const c = cardBy(id);
+    Panel.ask(`Esborrar la targeta de ${c.name}?`, `Perdrà els ${ptsW(c.points || 0)} i no es pot desfer.`, 'Sí, esborrar', async () => {
+      try { await Store.remove(slug, id); } catch (e) { return Panel.toast(errMsg(e)); }
+      if (openId === id) openId = null;
+      Panel.toast('Targeta esborrada'); render();
+    });
+  }
+
+  // ---------- Premis, cupons i regla de punts ----------
+  const uid = () => Math.random().toString(36).slice(2, 8);
+  function editState() {
+    return { cardStyle: { bg: 'brand', ...(client.cardStyle || {}) }, points: { ...rules(client) }, rewards: JSON.parse(JSON.stringify(client.rewards || [])), coupons: JSON.parse(JSON.stringify(client.coupons || [])) };
+  }
+  function viewPremis() {
+    if (!setup) setup = editState();
+    const s = setup, r = s.points;
+    const cs = s.cardStyle, prev = { ...client, cardStyle: cs };
+    return `${Panel.trialBanner(Store.biz)}<h2>Premis i cupons</h2><p class="sub">Com guanyen punts els clients, què poden aconseguir i com és la seva targeta.</p>
+      <div class="card" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px">
+        <b>🎨 Disseny de la targeta</b><p class="sub" style="margin:4px 0 0">Així la veuen els teus clients al mòbil.</p>
+        ${cardFace(prev, { name: 'Marta Puig', points: 12, num: 7 })}
+        <div class="seg2" style="margin-top:14px">${Object.entries(CARD_FINISHES).filter(([k]) => k !== 'cover' || client.cover).map(([k, f]) =>
+          `<button class="${cs.bg === k ? 'on' : ''}" onclick="${k === 'image' ? 'if(setup.cardStyle.image){setup.cardStyle.bg=\'image\';render()}else pickCardImage()' : `setup.cardStyle.bg='${k}';render()`}">${f.css ? `<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${f.css};vertical-align:-2px;margin-right:6px"></span>` : k === 'brand' ? `<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${esc(client.color)};vertical-align:-2px;margin-right:6px"></span>` : k === 'cover' ? '🖼️ ' : '📷 '}${esc(f.label)}</button>`).join('')}</div>
+        <label class="seg2" style="margin-top:8px;align-items:center;cursor:pointer"><span style="padding:12px 14px;border-radius:12px;border:2px solid ${cs.bg === 'color' ? 'var(--brand)' : 'var(--border)'};background:${cs.bg === 'color' ? 'color-mix(in srgb, var(--brand) 10%, #fff)' : '#fff'};font-weight:700;display:inline-flex;align-items:center;gap:8px">🎨 Un altre color
+          <input type="color" value="${esc(cs.color || client.color || '#0f766e')}" oninput="setup.cardStyle.bg='color';setup.cardStyle.color=this.value;const f=document.querySelector('.fcard');if(f)f.style.background=cardBackground({...client,cardStyle:setup.cardStyle})" onchange="render()" style="width:34px;height:26px;border:0;padding:0;background:none;cursor:pointer"></span></label>
+        ${cs.bg === 'image' && cs.image ? `<p class="sub" style="margin-top:8px"><button class="linkbtn" onclick="pickCardImage()">🔄 Canviar la foto</button></p>` : ''}
+        <input type="file" id="cardimg" accept="image/*" hidden onchange="uploadCardImage(this)"></div>
+      <div class="card" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px">
+        <b>Com es guanyen punts?</b>
+        <div class="seg2" style="margin-top:10px"><button class="${r.mode === 'visit' ? 'on' : ''}" onclick="setup.points.mode='visit';render()">Per visita</button><button class="${r.mode === 'euro' ? 'on' : ''}" onclick="setup.points.mode='euro';render()">Per euros gastats</button></div>
+        ${r.mode === 'visit'
+          ? `<label style="display:block;margin-top:12px;font-weight:700">Punts per visita</label><input type="number" min="1" max="100" value="${r.perVisit || 1}" oninput="setup.points.perVisit=Math.max(1,parseInt(this.value)||1)" style="width:120px;font:inherit;padding:10px;border:2px solid var(--border);border-radius:10px">`
+          : `<label style="display:block;margin-top:12px;font-weight:700">Punts per cada euro</label><input type="number" min="0.1" max="100" step="0.1" value="${r.perEuro || 1}" oninput="setup.points.perEuro=Math.max(0.1,parseFloat(this.value)||1)" style="width:120px;font:inherit;padding:10px;border:2px solid var(--border);border-radius:10px">`}
+        <label style="display:block;margin-top:12px;font-weight:700">Punts de benvinguda <small style="font-weight:400;color:var(--muted)">(en fer-se la targeta, 0 = cap)</small></label>
+        <input type="number" min="0" max="100" value="${r.welcome || 0}" oninput="setup.points.welcome=Math.max(0,parseInt(this.value)||0)" style="width:120px;font:inherit;padding:10px;border:2px solid var(--border);border-radius:10px"></div>
+      <div class="card" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px">
+        <b>🎁 Premis</b><p class="sub" style="margin:4px 0 0">Icona, nom i quants punts costa.</p>
+        ${s.rewards.map((w, i) => `<div class="setrow"><button class="em" onclick="pickEmoji('rewards',${i})">${esc(w.emoji || '🎁')}</button>
+          <input value="${esc(tr(w.name, L))}" placeholder="Ex: Cafè gratis" oninput="setName('rewards',${i},'name',this.value)">
+          <input type="number" min="1" max="10000" value="${w.points}" aria-label="Punts" oninput="setup.rewards[${i}].points=Math.max(1,parseInt(this.value)||1)">
+          <button class="x" onclick="setup.rewards.splice(${i},1);render()" aria-label="Esborrar">✕</button></div>`).join('')}
+        <button class="p-btn sec" style="margin-top:10px" onclick="setup.rewards.push({id:uid(),emoji:'🎁',name:{ca:''},points:10,active:true});render()">＋ Afegir premi</button></div>
+      <div class="card" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px">
+        <b>🏷️ Cupons</b><p class="sub" style="margin:4px 0 0">Ofertes que tots els clients veuen a la seva targeta (2×1, descomptes…). A la caixa els marques com a fets servir.</p>
+        ${s.coupons.map((k, i) => `<div class="cpbox ${k.active === false ? 'off' : ''}"><span><b>${esc(k.emoji || '🏷️')} ${esc(tr(k.title, L) || '(sense nom)')}</b><small>${esc(tr(k.desc, L))}${k.until ? ' · fins al ' + esc(k.until) : ''} · ${k.once !== false ? "d'un sol ús" : 'sempre'}${k.active === false ? ' · apagat' : ''}</small></span>
+          <button class="p-btn sec" onclick="editCoupon(${i})">Editar</button></div>`).join('')}
+        <button class="p-btn sec" style="margin-top:10px" onclick="editCoupon(-1)">＋ Nou cupó</button></div>
+      <button class="p-btn main" style="width:100%;padding:16px" onclick="saveSetup()">💾 Desar</button>
+      <p class="sub" style="text-align:center;margin-top:8px">Els canvis surten a l'instant a la targeta dels clients.</p>`;
+  }
+  function setName(list, i, key, val) { const o = setup[list][i]; o[key] = { ...(typeof o[key] === 'object' ? o[key] : {}), [L]: val, ca: val }; }
+  const EMOJIS = ['🎁', '☕', '🥐', '🍰', '🎂', '🍕', '🍺', '🍷', '🥤', '🍦', '✂️', '💅', '💆', '🧴', '👕', '📚', '🌷', '⭐', '💸', '🏷️', '🔥', '🎉'];
+  function pickEmoji(list, i) {
+    window.__em = e => { setup[list][i].emoji = e; Panel.closeModal(); render(); };
+    Panel.modal(`<h3>Tria una icona</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${EMOJIS.map(e => `<button style="font-size:1.6rem;width:52px;height:52px;border-radius:12px;background:#fff;border:2px solid var(--border)" onclick="__em('${e}')">${e}</button>`).join('')}</div>
+      <div class="p-row"><button class="p-btn sec" onclick="Panel.closeModal()">Tornar</button></div>`);
+  }
+  function editCoupon(i) {
+    const k = i >= 0 ? setup.coupons[i] : { id: uid(), emoji: '🏷️', title: { ca: '' }, desc: { ca: '' }, until: null, once: true, active: true };
+    window.__cp = k; window.__cpi = i;
+    Panel.modal(`<h3>${i >= 0 ? 'Editar' : 'Nou'} cupó</h3>
+      <label style="font-weight:700">Títol</label><input id="ct" value="${esc(tr(k.title, L))}" placeholder="Ex: 2×1 en pastissos" style="width:100%;font:inherit;padding:12px;border:2px solid var(--border);border-radius:12px">
+      <label style="font-weight:700;display:block;margin-top:10px">Explicació <small style="font-weight:400">(opcional)</small></label><input id="cd" value="${esc(tr(k.desc, L))}" placeholder="Ex: Cada dimecres a la tarda" style="width:100%;font:inherit;padding:12px;border:2px solid var(--border);border-radius:12px">
+      <label style="font-weight:700;display:block;margin-top:10px">Fins quan? <small style="font-weight:400">(buit = sense data)</small></label><input id="cu" type="date" value="${esc(k.until || '')}" style="width:100%;font:inherit;padding:12px;border:2px solid var(--border);border-radius:12px">
+      <div class="seg2" style="margin-top:12px"><button id="co1" class="${k.once !== false ? 'on' : ''}" onclick="__cp.once=true;this.classList.add('on');$('co2').classList.remove('on')">Un sol cop per client</button><button id="co2" class="${k.once === false ? 'on' : ''}" onclick="__cp.once=false;this.classList.add('on');$('co1').classList.remove('on')">Sempre que vulgui</button></div>
+      <div class="seg2" style="margin-top:8px"><button id="ca1" class="${k.active !== false ? 'on' : ''}" onclick="__cp.active=true;this.classList.add('on');$('ca2').classList.remove('on')">Actiu</button><button id="ca2" class="${k.active === false ? 'on' : ''}" onclick="__cp.active=false;this.classList.add('on');$('ca1').classList.remove('on')">Apagat</button></div>
+      <div class="p-row">${i >= 0 ? `<button class="p-btn bad" onclick="setup.coupons.splice(__cpi,1);Panel.closeModal();render()">Esborrar</button>` : ''}<button class="p-btn sec" onclick="Panel.closeModal()">Tornar</button><button class="p-btn main" onclick="saveCoupon()">D'acord</button></div>`);
+  }
+  function saveCoupon() {
+    const title = $('ct').value.trim();
+    if (!title) return Panel.toast('Posa-li un títol al cupó.');
+    const k = window.__cp;
+    k.title = { ...(typeof k.title === 'object' ? k.title : {}), [L]: title, ca: title };
+    k.desc = { ...(typeof k.desc === 'object' ? k.desc : {}), [L]: $('cd').value.trim(), ca: $('cd').value.trim() };
+    k.until = $('cu').value || null;
+    if (window.__cpi < 0) setup.coupons.push(k);
+    Panel.closeModal(); render();
+  }
+  // Foto pròpia per al fons de la targeta: es redueix al mòbil i es puja (a la demo es queda al navegador).
+  function pickCardImage() { $('cardimg').click(); }
+  async function uploadCardImage(input) {
+    const file = input.files && input.files[0];
+    if (!file || !/^image\//.test(file.type)) return;
+    Panel.toast('Preparant la foto…');
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          resolve(c.toDataURL('image/jpeg', .8));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('img')); };
+        img.src = url;
+      });
+      let src = dataUrl;
+      if (Store.remote) {
+        const s = await Remote.session(), uid = s && s.user.id;
+        if (!uid || uid !== Store.biz.owner_id) return Panel.toast('Només el propietari pot canviar la foto de la targeta.');
+        const blob = await (await fetch(dataUrl)).blob(), bucket = Remote.client().storage.from('media');
+        const path = `${uid}/${slug}/card-${Date.now().toString(36)}.jpg`;
+        const { error } = await bucket.upload(path, blob, { contentType: 'image/jpeg' });
+        if (error) throw error;
+        src = bucket.getPublicUrl(path).data.publicUrl;
+      }
+      setup.cardStyle = { bg: 'image', image: src }; render();
+      Panel.toast('Foto posada. Toca «Desar» per guardar-la.');
+    } catch (_) { Panel.toast("⚠️ No s'ha pogut pujar la foto. Prova amb una altra."); }
+  }
+  async function saveSetup() {
+    const rw = setup.rewards.filter(w => tr(w.name, L).trim());
+    if (setup.rewards.length !== rw.length) return Panel.toast('Hi ha algun premi sense nom: posa-li nom o esborra\'l.');
+    try { await Store.saveSetup(slug, { cardStyle: setup.cardStyle, points: setup.points, rewards: rw, coupons: setup.coupons }); } catch (_) { return Panel.toast("⚠️ No s'ha pogut desar. Revisa la connexió."); }
+    client = Store.config; setup = null; Panel.toast('✓ Desat'); render();
+  }
+
+  // ---------- QR per al taulell ----------
+  function viewQR() {
+    const url = new URL(`index.html?c=${encodeURIComponent(slug)}`, location.href).href;
+    setTimeout(() => { const b = $('bigqr'); if (b && !b.dataset.done && window.QRCode) { b.dataset.done = 1; new QRCode(b, { text: url, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M }); } }, 0);
+    return `${Panel.trialBanner(Store.biz)}<h2>QR per al taulell</h2><p class="sub">Imprimeix-lo i posa'l a la caixa: els clients l'escanegen i es fan la targeta en un minut.</p>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:20px;padding:20px;text-align:center" id="poster">
+        <div style="font-size:2rem">${Brand.logo(client)}</div><h2 style="margin:6px 0">${esc(client.name)}</h2><p style="font-weight:700">⭐ Fes-te la targeta de punts</p>
+        <div id="bigqr" style="display:inline-block;margin:14px 0"></div><p class="sub">${esc(ruleLabel())}</p></div>
+      <div class="p-row"><button class="p-btn sec" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(url)}').then(()=>Panel.toast('Enllaç copiat'))">Copiar l'enllaç</button><button class="p-btn main" onclick="window.print()">🖨️ Imprimir</button></div>`;
+  }
+
+  function checkNew() {
+    const list = cards(), ids = new Set(list.map(c => c.id));
+    if (knownIds) { const fresh = list.filter(c => !knownIds.has(c.id)); if (fresh.length) { Panel.toast(`⭐ Targeta nova: ${fresh[0].name}`); $('dot').hidden = tab === 'clients'; } }
+    knownIds = ids;
+  }
+  async function resetDemo() {
+    Panel.ask('Reiniciar la demo?', "Tornarà a l'estat inicial: s'esborraran els clients i canvis que hagis fet.", 'Sí, reiniciar', async () => {
+      ['cards', 'setup'].forEach(k => localStorage.removeItem(Store.key(slug, k)));
+      client = await Store.loadClient(slug); knownIds = null; openId = null; setup = null; render();
+    }, false);
+  }
+  function render() {
+    checkNew();
+    if (tab === 'clients') $('dot').hidden = true;
+    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('main').innerHTML = { caixa: viewCaixa, clients: viewClients, premis: viewPremis, qr: viewQR }[tab]();
+  }
+  $('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; if (tab !== 'premis') setup = null; render(); window.scrollTo({ top: 0 }); } });
+
+  function start() {
+    if (Remote.isRemote(slug)) {
+      return Remote.ownerStart(slug, async biz => { await Store.attachOwner(biz); boot(Store.config); },
+        () => { $('main').innerHTML = '<p class="offline-msg"><span>🔍</span>No s\'ha trobat aquest negoci.</p>'; });
+    }
+    Store.loadClient(slug).then(boot).catch(() => { $('main').innerHTML = '<p>No s\'ha trobat aquest negoci.</p>'; });
+  }
+  function boot(c) {
+    client = c;
+    document.documentElement.style.setProperty('--brand', c.color);
+    document.querySelector('meta[name=theme-color]').content = c.color;
+    $('logo').innerHTML = Brand.logo(c); $('bname').textContent = c.name;
+    if (Store.remote) {
+      Brand.homeScreen(c, true);
+      // Editar l'app: s'obre en MODE EDITAR (tocar un text, una foto o un dibuix i canviar-lo). La resta, a «Més opcions».
+      const ed = Object.assign(document.createElement('a'), { href: 'index.html?c=' + encodeURIComponent(slug) + '&edita=1', textContent: '✏️ Editar l’app', title: 'Obre l’app en mode editar: toca un text, una foto o un dibuix per canviar-lo' });
+      // Tornar a CreaTuApp («El meu compte»), on hi ha totes les apps del negoci.
+      const home = Object.assign(document.createElement('a'), { href: '/compte/', textContent: '← CreaTuApp', title: 'Tornar a El meu compte' });
+      document.querySelector('.p-actions').prepend(home, ed);
+    }
+    document.title = 'Panell · ' + c.name;
+    $('reset-demo').hidden = !c.demoSeed;
+    $('public-link').href = `index.html?c=${encodeURIComponent(slug)}`;
+    Panel.lock({ app: 'fidelcard', client: c, onUnlock: () => {
+      render();
+      const idle = () => !Panel.modalOpen() && !['qsearch', 'csearch', 'amount'].includes(document.activeElement?.id) && tab !== 'premis';
+      Store.onChange(async () => { if (!Store.remote) client = await Store.loadClient(slug); if (idle()) render(); else checkNew(); });
+    } });
+  }
+  start();
+</script>
+</body>
+</html>

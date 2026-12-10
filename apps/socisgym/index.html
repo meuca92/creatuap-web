@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Socis</title>
+<meta name="theme-color" content="#dc2626">
+<link rel="manifest" href="manifest.json">
+<script src="../shared/manifest.js?v=d6c4bb8"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+<style>
+  :root { --brand: #dc2626; --bg: #f7f7f8; --card: #ffffff; --text: #18181b; --muted: #71717a; --border: #e4e4e7; --radius: 16px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: 40px; }
+  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  .hero { background: var(--brand); color: #fff; padding: 22px 0 24px; }
+  .hero.has-cover { padding-top: 96px; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 1.7rem; overflow: hidden; flex-shrink: 0; }
+  .brand h1 { font-size: 1.35rem; line-height: 1.15; }
+  .brand p { opacity: .85; font-size: .9rem; }
+  .langs { display: flex; gap: 4px; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
+  .langs button { padding: 5px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; text-transform: uppercase; opacity: .75; }
+  .langs button.on { background: #fff; color: var(--brand); opacity: 1; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.18); padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 500; color: #fff; margin-top: 14px; }
+  h2.sec { font-size: 1.15rem; margin: 22px 0 10px; }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-top: 14px; }
+  .box h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  label { display: block; font-size: .85rem; font-weight: 700; margin: 12px 0 6px; }
+  input, select { width: 100%; font: inherit; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+  input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+  .note { font-size: .85rem; color: var(--muted); margin-top: 8px; }
+  .err { color: #b91c1c; font-size: .92rem; margin-top: 10px; }
+  .primary { width: 100%; background: var(--brand); color: #fff; padding: 16px; border-radius: 14px; font-weight: 700; font-size: 1rem; margin-top: 16px; }
+  .primary:disabled { opacity: .5; }
+  .ghost { width: 100%; padding: 14px; border-radius: 14px; font-weight: 700; border: 1px solid var(--border); background: var(--card); margin-top: 10px; }
+  .linkbtn { color: var(--muted); text-decoration: underline; font-size: .88rem; margin-top: 18px; display: block; text-align: center; width: 100%; }
+  .plan { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .plan:first-of-type { border-top: 0; }
+  .plan b.p { white-space: nowrap; color: var(--brand); }
+  /* Carnet */
+  .mcard { margin-top: 18px; border-radius: 22px; color: #fff; padding: 18px 20px; position: relative; overflow: hidden;
+    background: radial-gradient(circle at 90% -20%, rgba(255,255,255,.3), transparent 45%), linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #000)); box-shadow: 0 14px 34px rgba(0,0,0,.18); }
+  .mcard .top { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .mcard .top small { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .72rem; opacity: .9; }
+  .mcard .who { font-size: 1.4rem; font-weight: 800; margin-top: 14px; }
+  .mcard .plan2 { opacity: .9; }
+  .mcard .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: 14px; }
+  .mcard .qr { background: #fff; border-radius: 14px; padding: 8px; }
+  .mcard .qr canvas, .mcard .qr img { width: 110px !important; height: 110px !important; display: block; }
+  .status { display: inline-block; font-weight: 800; font-size: .85rem; border-radius: 999px; padding: 5px 11px; background: rgba(255,255,255,.95); }
+  .status.ok { color: #166534; } .status.bad { color: #b91c1c; }
+  /* Reserves */
+  .days { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; }
+  .days button { flex: 0 0 auto; min-width: 64px; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); text-align: center; }
+  .days button small { display: block; font-size: .72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .days button b { font-size: 1.25rem; }
+  .days button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .days button.on small { color: rgba(255,255,255,.85); }
+  .cls { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-top: 10px; }
+  .cls .time { font-weight: 800; font-size: 1.1rem; min-width: 52px; }
+  .cls .t { flex: 1; min-width: 0; }
+  .cls .t b { display: block; }
+  .cls .t small { color: var(--muted); }
+  .cls button { padding: 10px 14px; border-radius: 12px; font-weight: 800; background: var(--brand); color: #fff; white-space: nowrap; }
+  .cls button:disabled { background: #e4e4e7; color: #71717a; }
+  .cls button.in { background: #dcfce7; color: #166534; }
+  .bk { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .bk:first-of-type { border-top: 0; }
+  .bk small { color: var(--muted); display: block; }
+  .bk button { color: #b91c1c; font-weight: 700; font-size: .88rem; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: #18181b; color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 700; z-index: 60; transition: transform .3s ease; max-width: 90vw; text-align: center; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 30px 0 10px; }
+  .error { padding: 60px 20px; text-align: center; }
+  .empty { text-align: center; color: var(--muted); padding: 14px 0 4px; font-size: .92rem; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="../shared/config.js?v=d6c4bb8"></script>
+<script src="../shared/remote.js?v=d6c4bb8"></script>
+<script src="../shared/inline-edit.js?v=d6c4bb8"></script>
+<script src="core.js?v=d6c4bb8"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('c') || 'demo';
+  const UI = {
+    ca: { join: 'Fes-te soci', joinSub: "Apunta't en un minut: tindràs el carnet al mòbil i podràs reservar les classes.", plans: 'Quotes', perMonth: '/mes', schedule: 'Horari de classes',
+      name: 'Nom i cognoms', phone: 'Telèfon', email: 'Correu (opcional)', plan: 'Quota', noPlan: 'Ho decidiré a recepció', create: 'Fer-me soci', privacy: 'Només el gimnàs veurà les teves dades. Et pots donar de baixa quan vulguis.',
+      have: 'Ja soc soci', haveSub: "Des d'un altre mòbil: el telèfon i el codi de 4 lletres del carnet.", code: 'Codi del carnet', find: 'Recuperar el meu carnet', back: 'Tornar',
+      fill: 'Posa el teu nom i un telèfon vàlid.', badMail: 'El correu no sembla correcte.', exists: 'Ja hi ha un soci amb aquest telèfon. Toca «Ja soc soci» i recupera el carnet amb el codi.', notFound: "No l'hem trobat. Revisa el telèfon i el codi.",
+      tooMany: 'Massa intents seguits. Torna-ho a provar més tard.', netErr: "No s'ha pogut connectar. Torna-ho a provar.",
+      card: 'Carnet de soci', paidTo: d => `✅ Quota fins al ${d}`, unpaid: '⚠️ Quota pendent', unpaidSub: 'Paga-la a recepció per poder reservar classes.', showQR: 'Ensenya el QR a recepció en arribar.',
+      book: '📅 Reservar una classe', myBookings: 'Les meves reserves', none: 'No tens cap reserva.', cancel: 'Anul·lar', attended: 'Hi vas anar ✓', codeLbl: 'Codi',
+      left: n => n === 1 ? 'queda 1 plaça' : `queden ${n} places`, full: 'Complet', bookBtn: 'Reservar', inBtn: 'Hi ets ✓', past: 'Ja ha passat', noClasses: 'Aquest dia no hi ha classes.',
+      booked: '✅ Reservat! Et veiem a la classe.', cancelled: 'Reserva anul·lada.', errs: { full: "S'han acabat les places.", unpaid: 'Cal tenir la quota al dia per reservar. Paga-la a recepció.', past: 'Aquesta classe ja ha començat.', too_far: 'Encara no es pot reservar aquest dia.', already: 'Ja hi tens plaça.', late: "Ja és massa tard per anul·lar-la. Avisa el gimnàs.", no_member: 'No trobem el teu carnet.' },
+      cancelAsk: 'Segur que vols anul·lar la reserva?', leave: "Donar-me de baixa", leaveAsk: 'Segur que vols esborrar el teu carnet i les teves reserves? No es pot desfer.', left2: "Has esborrat el carnet.", saveTip: "💡 Desa aquesta pàgina a la pantalla d'inici i tindràs el carnet sempre a mà.", min: 'min', with: 'amb' },
+    es: { join: 'Hazte socio', joinSub: 'Apúntate en un minuto: tendrás el carnet en el móvil y podrás reservar las clases.', plans: 'Cuotas', perMonth: '/mes', schedule: 'Horario de clases',
+      name: 'Nombre y apellidos', phone: 'Teléfono', email: 'Correo (opcional)', plan: 'Cuota', noPlan: 'Lo decidiré en recepción', create: 'Hacerme socio', privacy: 'Solo el gimnasio verá tus datos. Puedes darte de baja cuando quieras.',
+      have: 'Ya soy socio', haveSub: 'Desde otro móvil: el teléfono y el código de 4 letras del carnet.', code: 'Código del carnet', find: 'Recuperar mi carnet', back: 'Volver',
+      fill: 'Pon tu nombre y un teléfono válido.', badMail: 'El correo no parece correcto.', exists: 'Ya hay un socio con este teléfono. Toca «Ya soy socio» y recupera el carnet con el código.', notFound: 'No lo hemos encontrado. Revisa el teléfono y el código.',
+      tooMany: 'Demasiados intentos seguidos. Vuelve a probarlo más tarde.', netErr: 'No se ha podido conectar. Vuelve a probarlo.',
+      card: 'Carnet de socio', paidTo: d => `✅ Cuota hasta el ${d}`, unpaid: '⚠️ Cuota pendiente', unpaidSub: 'Págala en recepción para poder reservar clases.', showQR: 'Enseña el QR en recepción al llegar.',
+      book: '📅 Reservar una clase', myBookings: 'Mis reservas', none: 'No tienes ninguna reserva.', cancel: 'Anular', attended: 'Fuiste ✓', codeLbl: 'Código',
+      left: n => n === 1 ? 'queda 1 plaza' : `quedan ${n} plazas`, full: 'Completo', bookBtn: 'Reservar', inBtn: 'Estás ✓', past: 'Ya ha pasado', noClasses: 'Este día no hay clases.',
+      booked: '✅ ¡Reservado! Te vemos en la clase.', cancelled: 'Reserva anulada.', errs: { full: 'Se han acabado las plazas.', unpaid: 'Hay que tener la cuota al día para reservar. Págala en recepción.', past: 'Esta clase ya ha empezado.', too_far: 'Aún no se puede reservar este día.', already: 'Ya tienes plaza.', late: 'Ya es demasiado tarde para anularla. Avisa al gimnasio.', no_member: 'No encontramos tu carnet.' },
+      cancelAsk: '¿Seguro que quieres anular la reserva?', leave: 'Darme de baja', leaveAsk: '¿Seguro que quieres borrar tu carnet y tus reservas? No se puede deshacer.', left2: 'Has borrado el carnet.', saveTip: '💡 Guarda esta página en la pantalla de inicio y tendrás el carnet siempre a mano.', min: 'min', with: 'con' }
+  };
+  let client, lang = 'ca', view = 'join', me = null, msg = '', fd = { name: '', phone: '', email: '', plan: '', code: '' }, day = todayIso(), takenMap = {};
+  const t = (k, ...a) => { const v = (UI[lang] || UI.ca)[k]; return typeof v === 'function' ? v(...a) : v; };
+  const $ = id => document.getElementById(id);
+  const locale = () => lang === 'es' ? 'es-ES' : 'ca-ES';
+  const validMail = m => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((m || '').trim());
+  const fmtD = (iso, o = { weekday: 'long', day: 'numeric', month: 'long' }) => fromIso(iso).toLocaleDateString(locale(), o);
+  function toast(text) { const el = $('toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
+
+  function header() {
+    return `<header ${Brand.hero(client)}><div class="wrap">
+      <div class="hero-top"><div class="brand"><div class="logo" data-ed="logo" data-et="logo">${Brand.logo(client)}</div><div><h1 data-ed="name" data-label="Nom del negoci">${esc(client.name)}</h1><p data-ed="tagline" data-et="tr" data-label="Frase de presentació">${esc(tr(client.tagline, lang))}</p></div></div>
+        ${client.languages && client.languages.length > 1 ? `<div class="langs">${client.languages.map(l => `<button class="${l === lang ? 'on' : ''}" onclick="setLang('${l}')">${l}</button>`).join('')}</div>` : ''}</div>
+      ${client.address ? `<span class="pill" data-ed="address" data-label="Adreça">📍 ${esc(client.address)}</span>` : `<span class="pill ie-only" data-ed="address" data-label="Adreça">📍 Afegir l'adreça</span>`}<span class="ie-only ie-pill" data-ed="cover" data-et="image" data-label="Foto de portada">📷 Foto de portada</span>
+    </div></header>`;
+  }
+  function plansHTML() {
+    const pl = client.plans || [];
+    return pl.length ? `<div class="box"><h3>${t('plans')}</h3>${pl.map(p => `<div class="plan"><span>${esc(tr(p.name, lang))}</span><b class="p">${fmtPrice(p.price)}${t('perMonth')}</b></div>`).join('')}</div>` : '';
+  }
+  function scheduleHTML() {
+    const byDay = [1, 2, 3, 4, 5, 6, 0].map(d => [d, activeClasses(client).filter(k => Number(k.day) === d).sort((a, b) => a.time.localeCompare(b.time))]).filter(([, l]) => l.length);
+    if (!byDay.length) return '';
+    return `<div class="box"><h3>${t('schedule')}</h3>${byDay.map(([d, l]) => `<div class="plan"><b>${DAY_NAMES[lang] ? DAY_NAMES[lang][d] : DAY_NAMES.ca[d]}</b><span style="text-align:right">${l.map(k => `${esc(k.time)} ${esc(k.emoji || '')} ${esc(tr(k.name, lang))}`).join('<br>')}</span></div>`).join('')}</div>`;
+  }
+
+  // ---------- Fer-se soci ----------
+  function viewJoin() {
+    const pl = client.plans || [];
+    return `<main class="wrap">
+      <div class="box"><h3>💪 ${t('join')}</h3><p class="note" style="margin-top:0">${t('joinSub')}</p></div>
+      ${plansHTML()}${scheduleHTML()}
+      <form class="box" id="jf"><h3>${t('join')}</h3>
+        <label for="jn">${t('name')}</label><input id="jn" value="${esc(fd.name)}" autocomplete="name" maxlength="60" oninput="fd.name=this.value">
+        <label for="jp">${t('phone')}</label><input id="jp" type="tel" inputmode="tel" value="${esc(fd.phone)}" autocomplete="tel" oninput="fd.phone=this.value">
+        <label for="je">${t('email')}</label><input id="je" type="email" inputmode="email" value="${esc(fd.email)}" autocomplete="email" maxlength="120" oninput="fd.email=this.value">
+        ${pl.length ? `<label for="jq">${t('plan')}</label><select id="jq" onchange="fd.plan=this.value"><option value="">${t('noPlan')}</option>${pl.map(p => `<option value="${esc(p.id)}" ${fd.plan === p.id ? 'selected' : ''}>${esc(tr(p.name, lang))} · ${fmtPrice(p.price)}${t('perMonth')}</option>`).join('')}</select>` : ''}
+        ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+        <button class="primary" type="submit">${t('create')}</button>
+        <p class="note">🔒 ${t('privacy')}</p></form>
+      <button class="ghost" onclick="go('find')">${t('have')}</button></main>`;
+  }
+  async function doJoin(e) {
+    e.preventDefault();
+    if (fd.name.trim().length < 2 || normPhone(fd.phone).length < 6) { msg = t('fill'); return render(); }
+    if (fd.email.trim() && !validMail(fd.email)) { msg = t('badMail'); return render(); }
+    e.target.querySelector('button[type=submit]').disabled = true;
+    let r;
+    try { r = await Store.join(slug, fd.name.trim(), fd.phone.trim(), fd.email.trim(), fd.plan); }
+    catch (err) { r = { error: /too_many|busy/.test(err.message) ? 'tooMany' : 'netErr' }; }
+    if (r.error) { msg = t({ exists: 'exists', tooMany: 'tooMany' }[r.error] || 'netErr'); return render(); }
+    await refresh(true); go('home');
+  }
+  function viewFind() {
+    return `<main class="wrap"><form class="box" id="ff"><h3>${t('have')}</h3><p class="note">${t('haveSub')}</p>
+      <label for="fp">${t('phone')}</label><input id="fp" type="tel" inputmode="tel" value="${esc(fd.phone)}" oninput="fd.phone=this.value">
+      <label for="fc">${t('code')}</label><input id="fc" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(fd.code)}" oninput="fd.code=this.value" style="text-transform:uppercase">
+      ${msg ? `<p class="err">${esc(msg)}</p>` : ''}<button class="primary" type="submit">${t('find')}</button></form>
+      <button class="ghost" onclick="go('join')">← ${t('back')}</button></main>`;
+  }
+  async function doFind(e) {
+    e.preventDefault();
+    let id = null;
+    try { id = await Store.find(slug, fd.phone, fd.code); } catch (err) { msg = /too_many/.test(err.message) ? t('tooMany') : t('netErr'); return render(); }
+    if (!id) { msg = t('notFound'); return render(); }
+    await refresh(true); go('home');
+  }
+
+  // ---------- Carnet i reserves ----------
+  function viewHome() {
+    const m = me.member, plan = planOf(client, m), ok = paidOk(m);
+    const up = me.bookings.filter(k => k.date >= todayIso() && k.status !== 'cancel·lada');
+    return `<main class="wrap">
+      <div class="mcard"><div class="top"><small>${t('card')}</small><span class="logo" style="width:38px;height:38px;font-size:1.2rem">${Brand.logo(client)}</span></div>
+        <div class="who">${esc(m.name)}</div><div class="plan2">${esc(plan ? tr(plan.name, lang) : client.name)}</div>
+        <div class="row"><div><span class="status ${ok ? 'ok' : 'bad'}">${ok ? t('paidTo', fmtD(m.paidUntil, { day: 'numeric', month: 'long' })) : t('unpaid')}</span>
+          <div style="margin-top:10px;font-size:.85rem;opacity:.9">Nº ${String(m.num).padStart(4, '0')} · ${t('codeLbl')} ${esc(m.code || '')}</div></div>
+          <div class="qr"><div data-qr="${esc(qrText(m))}"></div></div></div></div>
+      ${ok ? `<p class="note" style="text-align:center">${t('showQR')}</p>` : `<p class="note" style="text-align:center;color:#b91c1c;font-weight:700">${t('unpaidSub')}</p>`}
+      <button class="primary" onclick="go('book')">${t('book')}</button>
+      <h2 class="sec">${t('myBookings')}</h2>
+      <div class="box" style="margin-top:0">${up.length ? up.map(k => { const c = (client.classes || []).find(x => x.id === k.classId);
+        return `<div class="bk"><span><b>${esc(c ? c.emoji || '' : '')} ${esc(c ? tr(c.name, lang) : tr(k.className, lang))}</b><small>${esc(fmtD(k.date))} · ${esc(k.time)}</small></span>
+          ${k.status === 'assistit' ? `<small>${t('attended')}</small>` : `<button onclick="cancelBk('${k.id}')">${t('cancel')}</button>`}</div>`; }).join('') : `<p class="empty">${t('none')}</p>`}</div>
+      <p class="note" style="text-align:center;margin-top:16px">${t('saveTip')}</p>
+      <button class="linkbtn" onclick="leave()">${t('leave')}</button></main>`;
+  }
+  function viewBook() {
+    const rules = gymRules(client), days = Array.from({ length: rules.bookDays + 1 }, (_, i) => isoDate(addDays(new Date(), i)));
+    if (!days.includes(day)) day = days[0];
+    const list = classesOn(client, day), mine = new Set(me.bookings.filter(k => k.status !== 'cancel·lada').map(k => k.classId + '|' + k.date));
+    return `<main class="wrap"><button class="ghost" style="margin-top:16px" onclick="go('home')">← ${t('back')}</button>
+      <h2 class="sec">${t('book')}</h2>
+      <div class="days">${days.map(d => { const dt = fromIso(d); return `<button class="${d === day ? 'on' : ''}" onclick="day='${d}';loadTaken()"><small>${esc(dt.toLocaleDateString(locale(), { weekday: 'short' }))}</small><b>${dt.getDate()}</b></button>`; }).join('')}</div>
+      ${list.length ? list.map(k => { const key = k.id + '|' + day, left = Math.max(0, (k.capacity || 20) - (takenMap[key] || 0)), done = slotStart(day, k.time) <= new Date();
+        return `<div class="cls"><span class="time">${esc(k.time)}</span><div class="t"><b>${esc(k.emoji || '')} ${esc(tr(k.name, lang))}</b><small>${k.duration || 60} ${t('min')}${k.coach ? ` · ${t('with')} ${esc(k.coach)}` : ''} · ${left ? t('left', left) : t('full')}</small></div>
+          ${mine.has(key) ? `<button class="in" disabled>${t('inBtn')}</button>` : done ? `<button disabled>${t('past')}</button>` : left ? `<button onclick="bookIt('${k.id}')">${t('bookBtn')}</button>` : `<button disabled>${t('full')}</button>`}</div>`; }).join('')
+        : `<p class="empty">${t('noClasses')}</p>`}</main>`;
+  }
+  async function loadTaken() {
+    const rules = gymRules(client);
+    try { takenMap = await Store.taken(slug, todayIso(), isoDate(addDays(new Date(), rules.bookDays))); } catch (_) {}
+    render();
+  }
+  async function bookIt(classId) {
+    const c = (client.classes || []).find(x => x.id === classId);
+    let r; try { r = await Store.book(slug, me.member.id, c, day); } catch (_) { return toast(t('netErr')); }
+    if (r.error) { toast((UI[lang] || UI.ca).errs[r.error] || t('netErr')); return loadTaken(); }
+    toast(t('booked')); await refresh(true); loadTaken();
+  }
+  async function cancelBk(id) {
+    if (!confirm(t('cancelAsk'))) return;
+    const k = me.bookings.find(x => x.id === id);
+    let r; try { r = await Store.cancelMine(slug, k); } catch (_) { return toast(t('netErr')); }
+    if (r && r.error) return toast((UI[lang] || UI.ca).errs[r.error] || t('netErr'));
+    toast(t('cancelled')); await refresh(true); render();
+  }
+  async function leave() {
+    if (!confirm(t('leaveAsk'))) return;
+    try { await Store.leave(slug); } catch (_) { return toast(t('netErr')); }
+    me = null; toast(t('left2')); go('join');
+  }
+  function drawQRs() {
+    document.querySelectorAll('[data-qr]').forEach(el => {
+      if (el.dataset.done || !window.QRCode) return; el.dataset.done = 1;
+      new QRCode(el, { text: el.dataset.qr, width: 300, height: 300, colorDark: '#000', colorLight: '#fff', correctLevel: QRCode.CorrectLevel.M });
+    });
+  }
+
+  function go(v) { view = v; msg = ''; if (v === 'book') { loadTaken(); } render(); window.scrollTo({ top: 0 }); }
+  function setLang(l) { lang = l; render(); }   // (un "lang=" dins d'un onclick canviaria el lang del botó, no el de l'app)
+  function render() {
+    document.documentElement.lang = lang;
+    if ((view === 'home' || view === 'book') && !me) view = 'join';
+    $('app').innerHTML = header() + ({ join: viewJoin, find: viewFind, home: viewHome, book: viewBook }[view] || viewJoin)() + `<footer>${esc(client.name)} · SocisGym by CreaTuApp</footer>`;
+    if ($('jf')) $('jf').onsubmit = doJoin;
+    if ($('ff')) $('ff').onsubmit = doFind;
+    drawQRs();
+  }
+  // Mentre és obert, el carnet es refresca (quota cobrada a recepció, assistència…).
+  async function refresh(force) {
+    if (!force && (document.hidden || view !== 'home')) return;
+    const r = await Store.me(slug).catch(() => undefined);
+    if (r === undefined) return;
+    const before = JSON.stringify(me);
+    me = r;
+    if (!r) { Store.setMine(slug, null); if (view === 'home' || view === 'book') go('join'); return; }
+    if (!force && JSON.stringify(r) !== before) render();
+  }
+
+  Store.loadClient(slug).then(async c => {
+    client = c;
+    if (Store.remote) Brand.homeScreen(c, false);
+    document.title = `${c.name} · Socis`;
+    document.documentElement.style.setProperty('--brand', c.color);
+    document.querySelector('meta[name=theme-color]').content = c.color;
+    lang = (c.languages || ['ca']).includes((navigator.language || 'ca').slice(0, 2)) ? navigator.language.slice(0, 2) : (c.languages || ['ca'])[0];
+    await refresh(true);
+    view = me ? 'home' : 'join';
+    render();
+    InlineEdit.start({ slug, get: () => client, apply: c => { client = c; render(); } });
+    setInterval(() => refresh(false), Store.remote ? 8000 : 3000);
+    document.addEventListener('visibilitychange', () => refresh(false));
+    Store.onChange(() => refresh(false));
+  }).catch(err => {
+    $('app').innerHTML = err && err.message === 'not_live'
+      ? `<div class="error"><h2>${esc(err.businessName || '')}</h2><p>Aquesta pàgina no està disponible ara mateix.</p></div>`
+      : "<div class=\"error\"><h2>No hem trobat aquesta pàgina</h2><p>Revisa l'enllaç que t'han passat.</p></div>";
+  });
+</script>
+</body>
+</html>

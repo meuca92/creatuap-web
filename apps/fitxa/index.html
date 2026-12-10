@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fitxar</title>
+<meta name="theme-color" content="#1d4ed8">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --brand: #1d4ed8; --bg: #f5f5f4; --card: #fff; --text: #1c1917; --muted: #78716c; --border: #e7e5e4; --ok: #16a34a; --bad: #dc2626; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  button { font: inherit; border: 0; cursor: pointer; }
+  .top { background: var(--brand); color: #fff; padding: calc(18px + env(safe-area-inset-top)) 18px 22px; }
+  .top small { opacity: .85; display: block; }
+  .top b { font-size: 1.35rem; }
+  main { max-width: 520px; margin: 0 auto; padding: 18px 16px 60px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+  .state { display: flex; align-items: center; gap: 12px; font-size: 1.1rem; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.working { background: var(--ok); box-shadow: 0 0 0 5px rgba(22,163,74,.18); }
+  .dot.paused { background: #f59e0b; box-shadow: 0 0 0 5px rgba(245,158,11,.18); }
+  .big { width: 100%; padding: 22px; border-radius: 18px; font-size: 1.35rem; font-weight: 700; color: #fff; background: var(--brand); margin-top: 12px; }
+  .big.out { background: #1c1917; }
+  .big.pause { background: #f59e0b; }
+  .big.in { background: var(--ok); }
+  .big:disabled { opacity: .5; }
+  .muted { color: var(--muted); }
+  .done { text-align: center; padding: 26px 18px; }
+  .done .e { font-size: 3.4rem; }
+  .done h2 { margin: 8px 0 4px; }
+  .err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-weight: 700; }
+  .link { background: none; color: var(--brand); font-weight: 700; padding: 8px 0; text-decoration: underline; }
+  .day { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .day:last-child { border: 0; }
+  .day small { display: block; color: var(--muted); }
+  .tot { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; margin-top: 8px; }
+  label { display: block; font-weight: 700; margin: 12px 0 6px; }
+  input, select, textarea { width: 100%; font: inherit; padding: 12px; border: 2px solid var(--border); border-radius: 12px; background: #fff; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .sec { background: var(--bg); color: var(--text); border-radius: 14px; padding: 14px; font-weight: 700; width: 100%; margin-top: 10px; }
+  .monthnav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .monthnav button { background: var(--bg); width: 44px; height: 44px; border-radius: 12px; font-size: 1.2rem; }
+  .req { font-size: .9rem; padding: 6px 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="../shared/config.js?v=d6c4bb8"></script>
+<script src="../shared/remote.js?v=d6c4bb8"></script>
+<script src="core.js?v=d6c4bb8"></script>
+<script>
+  // Pàgina del treballador. Arriba aquí de dues maneres:
+  //   ?c=<negoci>&w=<enllaç personal>  → el registra en aquest mòbil (una sola vegada)
+  //   ?c=<negoci>&k=<codi del QR>      → ha escanejat el QR del local: pot fitxar
+  const q = new URLSearchParams(location.search);
+  const slug = q.get('c') || '';
+  const code = q.get('k') || '';
+  const lang = /^es/i.test(navigator.language || '') ? 'es' : 'ca';
+  const T = {
+    ca: {
+      in: '▶️ Entrar a treballar', pause: '☕ Començar la pausa', resume: '▶️ Tornar de la pausa', out: '⏹️ Plegar (sortir)',
+      working: 'Treballant', paused: 'En pausa', off: 'Fora de la feina', since: 'des de les',
+      scan: '📷 Per fitxar, escaneja amb la càmera el QR del local.', registered: n => `Fet, ${n}! Aquest mòbil ja és el teu per fitxar.`,
+      noToken: "Encara no t'has registrat en aquest mòbil. Demana a l'encarregat el teu enllaç personal i obre'l aquí (amb el mateix navegador amb què escanejaràs el QR).",
+      done: { in: 'Has entrat a les', pause: 'Pausa des de les', resume: 'Has tornat a les', out: 'Has plegat a les' },
+      e: { token: "Aquest enllaç ja no funciona. Demana a l'encarregat un enllaç nou.", code: "Aquest QR no és el del local (o l'han canviat). Escaneja el que hi ha a la paret.",
+        wifi: 'Per fitxar has d\'estar connectat al wifi del local. Connecta-t\'hi i torna-ho a provar.', geo: 'Sembla que no ets al local. Fitxa quan hi siguis.',
+        geo_needed: "Per fitxar cal que deixis veure la ubicació (només en aquest moment). Dona-hi permís i torna-ho a provar.",
+        state: "L'estat ha canviat. Torna-ho a provar.", off: 'El fitxatge no està actiu en aquest negoci. Avisa l\'encarregat.', net: "No s'ha pogut connectar. Revisa la connexió i torna-ho a provar." },
+      myHours: '🕒 Les meves hores', back: '← Tornar', total: 'Total del mes', none: 'Aquest mes encara no hi ha cap fitxatge.', forgot: 'no vas fitxar la sortida',
+      now: 'ara', okBtn: "D'acord", ask: '✏️ M\'he oblidat de fitxar', askTitle: 'Demanar una correcció', askHint: "L'encarregat la revisarà. No s'esborra res: queda apuntat el que demanes i qui ho aprova.",
+      what: 'Què vas fer?', when: 'Quan?', note: 'Explicació (opcional)', send: 'Enviar', sent: "Enviat. L'encarregat la revisarà.", reqs: 'Peticions', st: { pending: '⏳ pendent', approved: '✅ aprovada', rejected: '❌ rebutjada' }
+    },
+    es: {
+      in: '▶️ Entrar a trabajar', pause: '☕ Empezar la pausa', resume: '▶️ Volver de la pausa', out: '⏹️ Salir',
+      working: 'Trabajando', paused: 'En pausa', off: 'Fuera del trabajo', since: 'desde las',
+      scan: '📷 Para fichar, escanea con la cámara el QR del local.', registered: n => `¡Hecho, ${n}! Este móvil ya es el tuyo para fichar.`,
+      noToken: 'Aún no te has registrado en este móvil. Pide al encargado tu enlace personal y ábrelo aquí (con el mismo navegador con el que escanearás el QR).',
+      done: { in: 'Has entrado a las', pause: 'Pausa desde las', resume: 'Has vuelto a las', out: 'Has salido a las' },
+      e: { token: 'Este enlace ya no funciona. Pide al encargado uno nuevo.', code: 'Este QR no es el del local (o lo han cambiado). Escanea el que hay en la pared.',
+        wifi: 'Para fichar tienes que estar conectado al wifi del local. Conéctate y vuelve a intentarlo.', geo: 'Parece que no estás en el local. Ficha cuando estés.',
+        geo_needed: 'Para fichar tienes que permitir la ubicación (solo en este momento). Da permiso y vuelve a intentarlo.',
+        state: 'El estado ha cambiado. Vuelve a intentarlo.', off: 'El fichaje no está activo en este negocio. Avisa al encargado.', net: 'No se ha podido conectar. Revisa la conexión y vuelve a intentarlo.' },
+      myHours: '🕒 Mis horas', back: '← Volver', total: 'Total del mes', none: 'Este mes aún no hay ningún fichaje.', forgot: 'no fichaste la salida',
+      now: 'ahora', okBtn: 'Vale', ask: '✏️ Me he olvidado de fichar', askTitle: 'Pedir una corrección', askHint: 'El encargado la revisará. No se borra nada: queda apuntado lo que pides y quién lo aprueba.',
+      what: '¿Qué hiciste?', when: '¿Cuándo?', note: 'Explicación (opcional)', send: 'Enviar', sent: 'Enviado. El encargado la revisará.', reqs: 'Peticiones', st: { pending: '⏳ pendiente', approved: '✅ aprobada', rejected: '❌ rechazada' }
+    }
+  }[lang];
+  const K = FX.KIND[lang];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = 'fitxa:' + slug;
+  let token = '', me = null, view = 'home', msg = '', note = '', last = null, month = FX.thisMonth(), busy = false;
+
+  // Enllaç personal: es guarda en aquest mòbil i es treu de l'adreça (que no quedi a l'historial).
+  if (q.get('w')) {
+    try { localStorage.setItem(store, q.get('w')); } catch (_) {}
+    q.delete('w'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+    note = 'registered';
+  }
+  try { token = localStorage.getItem(store) || ''; } catch (_) {}
+
+  function head() {
+    return `<div class="top" style="background:${esc(me && me.color || '#1d4ed8')}"><small>${esc(me ? me.business : 'Fitxar')}</small><b>${esc(me ? me.worker : '⏱️ Fitxar')}</b></div>`;
+  }
+  function stateHTML() {
+    const st = me.state, lbl = { working: T.working, paused: T.paused, out: T.off }[st];
+    return `<div class="state"><span class="dot ${st}"></span><span><b>${lbl}</b>${me.since && st !== 'out' ? ` <span class="muted">${T.since} ${FX.hhmm(me.since)}</span>` : ''}</span></div>`;
+  }
+  function viewHome() {
+    if (!slug) return `<main><div class="card">${T.noToken}</div></main>`;
+    if (!token) return head() + `<main><div class="card">${T.noToken}</div></main>`;
+    if (!me) return head() + `<main><p class="muted">…</p></main>`;
+    if (last) return head() + `<main><div class="card done"><div class="e">${last.kind === 'out' ? '👋' : last.kind === 'pause' ? '☕' : '✅'}</div>
+      <h2>${T.done[last.kind]} ${FX.hhmm(last.at)}</h2>${stateHTML()}<button class="sec" onclick="last=null;render()">${T.okBtn}</button></div>
+      <button class="sec" onclick="view='hours';render();loadHours()">${T.myHours}</button></main>`;
+    const acts = { out: ['in'], working: ['pause', 'out'], paused: ['resume', 'out'] }[me.state] || [];
+    return head() + `<main>
+      ${note === 'registered' ? `<div class="card" style="border-color:var(--ok)">✅ ${esc(T.registered(me.worker))}</div>` : ''}
+      <div class="card">${stateHTML()}
+        ${code ? acts.map(a => `<button class="big ${a === 'out' ? 'out' : a === 'pause' ? 'pause' : 'in'}" ${busy ? 'disabled' : ''} onclick="punch('${a}')">${T[a]}</button>`).join('')
+               : `<p style="margin-top:14px">${T.scan}</p>`}
+        ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
+      </div>
+      <button class="sec" onclick="view='hours';render();loadHours()">${T.myHours}</button></main>`;
+  }
+
+  // ---- Fitxar ----
+  function where() {
+    return new Promise(ok => {
+      if (!navigator.geolocation) return ok(null);
+      navigator.geolocation.getCurrentPosition(p => ok(p.coords), () => ok(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+    });
+  }
+  async function punch(kind) {
+    if (busy) return;
+    busy = true; msg = ''; render();
+    let pos = me.needGeo ? await where() : null;
+    let r = await call(pos);
+    if (r && r.error === 'geo_needed' && !pos) { pos = await where(); if (pos) r = await call(pos); }
+    busy = false;
+    if (!r) msg = T.e.net;
+    else if (r.error) { msg = T.e[r.error] || T.e.net; if (r.error === 'state') await refresh(); }
+    else { last = { kind, at: r.at }; me.state = r.state; me.since = r.at; note = ''; if (navigator.vibrate) navigator.vibrate(80); }
+    render();
+    async function call(p) {
+      return Remote.rpc('fitxa_punch', { p_slug: slug, p_token: token, p_code: code, p_kind: kind,
+        p_lat: p ? p.latitude : null, p_lng: p ? p.longitude : null, p_acc: p ? p.accuracy : null }).catch(() => null);
+    }
+  }
+
+  // ---- Les meves hores ----
+  let hours = null;
+  async function loadHours() {
+    hours = null; render();
+    const [a, b] = FX.monthRange(month);
+    hours = await Remote.rpc('fitxa_my_punches', { p_slug: slug, p_token: token, p_from: a.toISOString(), p_to: b.toISOString() }).catch(() => ({ error: 'net' }));
+    render();
+  }
+  function shiftMonth(n) { const [y, m] = month.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); month = FX.dayKey(d).slice(0, 7); loadHours(); }
+  function viewHours() {
+    const [a, b] = FX.monthRange(month);
+    const title = a.toLocaleDateString(lang === 'es' ? 'es-ES' : 'ca-ES', { month: 'long', year: 'numeric' });
+    let body = '<p class="muted">…</p>';
+    if (hours && hours.error) body = `<div class="err">${esc(T.e[hours.error] || T.e.net)}</div>`;
+    else if (hours) {
+      const ss = FX.sessions(hours.punches).filter(s => s.start >= a.getTime() && s.start < b.getTime());
+      const total = ss.reduce((t, s) => t + s.workedMs, 0);
+      body = ss.length ? ss.slice().reverse().map(s => `<div class="day"><span><b>${new Date(s.start).toLocaleDateString(lang === 'es' ? 'es-ES' : 'ca-ES', { weekday: 'short', day: 'numeric' })}</b>
+          <small>${FX.hhmm(s.start)} – ${s.open ? T.now : FX.hhmm(s.end)}${s.pauseMs >= 60000 ? ` · ${K.pause.toLowerCase()} ${FX.dur(s.pauseMs)}` : ''}${s.forgot ? ` · ⚠️ ${T.forgot}` : ''}</small></span><b>${FX.dur(s.workedMs)}</b></div>`).join('')
+          + `<div class="tot"><span>${T.total}</span><span>${FX.dur(total)}</span></div>`
+        : `<p class="muted">${T.none}</p>`;
+      if (hours.requests && hours.requests.length) body += `<p style="margin-top:14px;font-weight:700">${T.reqs}</p>` + hours.requests.slice(0, 6).map(r =>
+        `<div class="req">${K[r.kind]} · ${new Date(r.at).toLocaleString(lang === 'es' ? 'es-ES' : 'ca-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${T.st[r.status]}</div>`).join('');
+    }
+    return head() + `<main><button class="link" onclick="view='home';last=null;render()">${T.back}</button>
+      <div class="card"><div class="monthnav"><button onclick="shiftMonth(-1)" aria-label="-">←</button><b>${esc(title.charAt(0).toUpperCase() + title.slice(1))}</b>
+        <button onclick="shiftMonth(1)" aria-label="+" ${month >= FX.thisMonth() ? 'disabled style="opacity:.3"' : ''}>→</button></div>${body}</div>
+      <button class="sec" onclick="view='ask';render()">${T.ask}</button></main>`;
+  }
+
+  // ---- Demanar una correcció ----
+  function viewAsk() {
+    const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    return head() + `<main><button class="link" onclick="view='hours';render()">${T.back}</button><div class="card"><h2>${T.askTitle}</h2><p class="muted" style="margin-top:6px">${T.askHint}</p>
+      <label for="ak">${T.what}</label><select id="ak">${['in', 'pause', 'resume', 'out'].map(k => `<option value="${k}" ${k === 'out' ? 'selected' : ''}>${K[k]}</option>`).join('')}</select>
+      <label for="at">${T.when}</label><input id="at" type="datetime-local" value="${now}" max="${now}">
+      <label for="an">${T.note}</label><textarea id="an" rows="2" maxlength="300"></textarea>
+      ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
+      <button class="big" onclick="sendAsk()">${T.send}</button></div></main>`;
+  }
+  async function sendAsk() {
+    if (busy) return;
+    const at = $('at').value; if (!at) return;
+    busy = true;
+    const r = await Remote.rpc('fitxa_ask', { p_slug: slug, p_token: token, p_kind: $('ak').value, p_at: new Date(at).toISOString(), p_note: $('an').value.trim() }).catch(() => null);
+    busy = false;
+    if (!r || r.error) { msg = r && T.e[r.error] || T.e.net; return render(); }
+    msg = ''; view = 'hours'; render(); loadHours(); alert(T.sent);
+  }
+
+  function render() {
+    document.getElementById('app').innerHTML = { home: viewHome, hours: viewHours, ask: viewAsk }[view]();
+  }
+  async function refresh() {
+    const r = await Remote.rpc('fitxa_me', { p_slug: slug, p_token: token }).catch(() => null);
+    if (r && r.error === 'token') { try { localStorage.removeItem(store); } catch (_) {} token = ''; me = null; msg = ''; }
+    else if (r) { me = r; document.documentElement.style.setProperty('--brand', r.color || '#1d4ed8'); document.title = `${r.business} · Fitxar`; }
+    else msg = T.e.net;
+  }
+  render();
+  if (slug && token) refresh().then(render);
+  // En tornar a la pantalla (p. ex. hores després), que l'estat sigui el de debò
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && token && view === 'home' && !busy) refresh().then(render); });
+</script>
+</body>
+</html>

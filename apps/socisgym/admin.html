@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panell · SocisGym</title>
+<meta name="theme-color" content="#dc2626">
+<link rel="manifest" href="manifest-admin.json">
+<script src="../shared/manifest.js?v=d6c4bb8"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/panel.css?v=d6c4bb8">
+<style>
+  :root { --brand: #dc2626; }
+  .scanbtn { width: 100%; padding: 20px; border-radius: 18px; background: var(--brand); color: #fff; font-weight: 800; font-size: 1.2rem; box-shadow: 0 10px 26px rgba(0,0,0,.15); }
+  .days { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; }
+  .days button { flex: 0 0 auto; min-width: 62px; padding: 8px 10px; border-radius: 14px; border: 2px solid var(--border); background: #fff; text-align: center; }
+  .days button small { display: block; font-size: .72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .days button b { font-size: 1.2rem; }
+  .days button.on { background: var(--brand); border-color: var(--brand); color: #fff; } .days button.on small { color: rgba(255,255,255,.85); }
+  .cls { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; margin-top: 12px; }
+  .cls .h { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .cls .h b { font-size: 1.05rem; }
+  .cls .cap { font-weight: 800; border-radius: 999px; padding: 4px 10px; background: #f4f4f5; font-size: .85rem; white-space: nowrap; }
+  .cls .cap.full { background: #fee2e2; color: #991b1b; }
+  .who { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
+  .who small { color: var(--muted); display: block; }
+  .who button { padding: 8px 12px; border-radius: 10px; font-weight: 800; background: var(--brand); color: #fff; white-space: nowrap; }
+  .who .ok { color: #15803d; font-weight: 800; }
+  .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; }
+  .stats3 button { background: #fff; border: 2px solid var(--border); border-radius: 16px; padding: 10px 6px; text-align: center; }
+  .stats3 button.on { border-color: var(--brand); }
+  .stats3 b { display: block; font-size: 1.5rem; line-height: 1.1; }
+  .stats3 small { color: var(--muted); font-weight: 700; font-size: .78rem; }
+  .row { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-top: 8px; cursor: pointer; }
+  .row .t { flex: 1; min-width: 0; }
+  .row .t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .t small { color: var(--muted); }
+  .tag { font-size: .78rem; font-weight: 800; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+  .tag.ok { background: #dcfce7; color: #166534; } .tag.bad { background: #fee2e2; color: #991b1b; } .tag.soon { background: #fef3c7; color: #92400e; }
+  .big { text-align: center; margin: 6px 0; }
+  .big .st { display: inline-block; font-weight: 800; border-radius: 999px; padding: 6px 14px; font-size: 1rem; }
+  .fld { margin-top: 10px; }
+  .fld label { display: block; font-weight: 700; font-size: .88rem; margin-bottom: 4px; }
+  .fld input, .fld select { width: 100%; font: inherit; font-size: 1.05rem; padding: 12px; border: 2px solid var(--border); border-radius: 12px; background: #fff; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .paybtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .paybtns button { padding: 14px 6px; border-radius: 14px; font-weight: 800; background: #dcfce7; color: #14532d; }
+  .box { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-top: 12px; }
+  .box h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .seg2 { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg2 button { padding: 12px 14px; border-radius: 12px; border: 2px solid var(--border); background: #fff; font-weight: 700; }
+  .seg2 button.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, #fff); }
+  .scanner video { width: 100%; border-radius: 16px; background: #000; aspect-ratio: 1; object-fit: cover; }
+  .scanner .frame { position: relative; }
+  .scanner .frame::after { content: ''; position: absolute; inset: 18%; border: 4px solid rgba(255,255,255,.85); border-radius: 18px; box-shadow: 0 0 0 999px rgba(0,0,0,.25); }
+  .muted { color: var(--muted); }
+  @media print { body * { visibility: hidden !important; } #poster, #poster * { visibility: visible !important; } #poster { position: absolute; left: 0; top: 0; width: 100%; border: 0 !important; } }
+</style>
+</head>
+<body class="locked">
+<header class="p-top"><div class="wrap">
+  <div class="p-brand"><div class="p-logo" id="logo">🏋️</div><div><b id="bname">…</b><small>Panell del gimnàs</small></div></div>
+  <div class="p-actions">
+    <a id="public-link" class="hide-m" target="_blank">App dels socis ↗</a>
+    <button id="reset-demo" class="hide-m" hidden onclick="resetDemo()">Reiniciar demo</button>
+    <button onclick="Panel.logout('socisgym', slug)" aria-label="Tancar el panell">🔒</button>
+  </div>
+</div></header>
+<main class="wrap" id="main"></main>
+<nav class="p-tabbar" id="tabbar">
+  <button data-tab="avui" class="on"><span>🏋️</span>Avui</button>
+  <button data-tab="socis"><span>👥</span>Socis<i class="dot" id="dot" hidden></i></button>
+  <button data-tab="classes"><span>📅</span>Classes</button>
+  <button data-tab="qr"><span>📱</span>QR</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+<script src="../shared/config.js?v=d6c4bb8"></script>
+<script src="../shared/remote.js?v=d6c4bb8"></script>
+<script src="core.js?v=d6c4bb8"></script>
+<script src="../shared/panel.js?v=d6c4bb8"></script>
+<script>
+  const slug = new URLSearchParams(location.search).get('c') || 'demo';
+  const L = 'ca';
+  // Noms de variables triats perquè no xoquin amb propietats d'elements dins dels onclick/oninput.
+  let client, tab = 'avui', selDay = todayIso(), memberQuery = '', memberFilter = 'all', setupDraft = null, knownIds = null, busyNow = false;
+  const $ = id => document.getElementById(id);
+  const members = () => Store.getMembers(slug);
+  const bookings = () => Store.getBookings(slug);
+  const memberBy = id => members().find(m => m.id === id);
+  const fmtD = (iso, o = { weekday: 'long', day: 'numeric', month: 'long' }) => fromIso(iso).toLocaleDateString('ca-ES', o);
+  const soonIso = () => isoDate(addDays(new Date(), 7));
+  const ERRS = { forbidden: 'No tens permís.', bad: 'Dades no vàlides.' };
+  const errMsg = e => { const k = Object.keys(ERRS).find(k => String(e && e.message).includes(k)); return k ? ERRS[k] : "⚠️ No s'ha pogut desar. Revisa la connexió."; };
+  // fn és una funció (no una promesa ja engegada): així un doble toc no fa l'acció dues vegades.
+  async function act(fn, okMsg) { if (busyNow) return; busyNow = true; try { const r = await fn(); if (okMsg) Panel.toast(okMsg); return r; } catch (e) { Panel.toast(errMsg(e)); } finally { busyNow = false; render(); } }
+  function statusTag(m) {
+    if (paidOk(m)) return m.paidUntil <= soonIso() ? `<span class="tag soon">Fins al ${fmtD(m.paidUntil, { day: 'numeric', month: 'short' })}</span>` : `<span class="tag ok">Al dia</span>`;
+    return `<span class="tag bad">Pendent</span>`;
+  }
+
+  // ---------- Avui ----------
+  function viewAvui() {
+    const days = Array.from({ length: 8 }, (_, i) => isoDate(addDays(new Date(), i - 1)));
+    if (!days.includes(selDay)) selDay = todayIso();
+    const list = classesOn(client, selDay), bk = bookings().filter(k => k.date === selDay && k.status !== 'cancel·lada');
+    return `${Panel.trialBanner(Store.biz)}
+      <button class="scanbtn" onclick="openScanner()">📷 Escanejar carnet de soci</button>
+      <div class="days">${days.map(d => { const dt = fromIso(d); return `<button class="${d === selDay ? 'on' : ''}" onclick="selDay='${d}';render()"><small>${d === todayIso() ? 'avui' : esc(dt.toLocaleDateString('ca-ES', { weekday: 'short' }))}</small><b>${dt.getDate()}</b></button>`; }).join('')}</div>
+      ${list.length ? list.map(k => { const these = bk.filter(b => b.classId === k.id), full = these.length >= (k.capacity || 20);
+        return `<div class="cls"><div class="h"><span><b>${esc(k.time)} · ${esc(k.emoji || '')} ${esc(tr(k.name, L))}</b><br><small class="muted">${k.duration || 60} min${k.coach ? ' · ' + esc(k.coach) : ''}</small></span>
+          <span class="cap ${full ? 'full' : ''}">${these.length} / ${k.capacity || 20}</span></div>
+          ${these.length ? these.map(b => { const m = memberBy(b.memberId);
+            return `<div class="who"><span><b>${esc(b.name)}</b>${m && !paidOk(m) ? '<small style="color:#b91c1c">⚠️ quota pendent</small>' : ''}</span>
+              ${b.status === 'assistit' ? '<span class="ok">✓ Ha vingut</span>' : `<span style="display:flex;gap:6px"><button class="linkbtn" onclick="cancelBk('${b.id}')">anul·lar</button><button onclick="checkin('${b.memberId}','${b.id}')">✓ Ha vingut</button></span>`}</div>`; }).join('')
+            : '<p class="muted" style="margin-top:6px">Encara no hi ha cap reserva.</p>'}</div>`; }).join('')
+        : `<div class="empty"><span>📅</span>Aquest dia no hi ha classes. Les pots afegir a «Classes».</div>`}`;
+  }
+  async function checkin(memberId, bookingId) { await act(() => Store.checkin(slug, memberId, bookingId), '✓ Assistència marcada'); }
+  function cancelBk(id) {
+    const b = bookings().find(x => x.id === id);
+    Panel.ask(`Anul·lar la reserva de ${b.name}?`, 'Deixarà la plaça lliure.', 'Sí, anul·lar', () => act(() => Store.cancelBooking(slug, b), 'Reserva anul·lada'));
+  }
+
+  // Escàner del carnet (QR "GYM:<id>")
+  let stream = null, scanning = false;
+  async function openScanner() {
+    Panel.modal(`<div class="scanner"><h3>📷 Apunta al QR del carnet</h3><div class="frame"><video id="cam" playsinline muted></video></div><canvas id="cv" hidden></canvas>
+      <p id="scanmsg" style="margin-top:8px">Obrint la càmera…</p><div class="p-row"><button class="p-btn sec" onclick="closeScanner()">Tancar</button></div></div>`);
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      const v = $('cam'); v.srcObject = stream; await v.play(); scanning = true; $('scanmsg').textContent = 'Posa el QR dins del quadre.';
+      requestAnimationFrame(tick);
+    } catch (_) { $('scanmsg').textContent = 'No es pot obrir la càmera. Busca el soci a «Socis».'; }
+  }
+  function tick() {
+    if (!scanning) return;
+    const v = $('cam'), cv = $('cv');
+    if (v && v.readyState >= 2 && window.jsQR) {
+      cv.width = v.videoWidth; cv.height = v.videoHeight;
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(v, 0, 0);
+      const img = g.getImageData(0, 0, cv.width, cv.height), code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+      if (code && code.data) { closeScanner(); scanned(code.data); return; }
+    }
+    requestAnimationFrame(tick);
+  }
+  function closeScanner() { scanning = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; Panel.closeModal(); }
+  function scanned(txt) {
+    const id = String(txt).startsWith('GYM:') ? String(txt).slice(4) : null, m = id && memberBy(id);
+    if (!m) { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); return Panel.toast("❌ Aquest QR no és un carnet d'aquest gimnàs."); }
+    if (paidOk(m)) Panel.beep(); else if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    openMember(m.id, true);
+  }
+
+  // ---------- Fitxa d'un soci ----------
+  function openMember(id, fromScan) {
+    const m = memberBy(id); if (!m) return;
+    const plan = planOf(client, m), price = plan ? Number(plan.price) || 0 : 0;
+    const now = new Date(), todays = bookings().filter(k => k.memberId === id && k.date === todayIso() && k.status === 'reservada');
+    const next = todays.find(k => slotStart(k.date, k.time) - now < 90 * 60e3) || todays[0];
+    const pays = (m.payments || []).slice(-4).reverse();
+    window.__mid = id;
+    Panel.modal(`<h3>${esc(m.name)}</h3><p class="muted" style="margin:0">Nº ${String(m.num).padStart(4, '0')} · ${esc(m.phone || '')}${m.email ? ' · ' + esc(m.email) : ''}</p>
+      <div class="big"><span class="st" style="${paidOk(m) ? 'background:#dcfce7;color:#166534' : 'background:#fee2e2;color:#991b1b'}">${paidOk(m) ? '✅ Quota fins al ' + fmtD(m.paidUntil, { day: 'numeric', month: 'long' }) : m.paidUntil ? '⚠️ Quota vençuda el ' + fmtD(m.paidUntil, { day: 'numeric', month: 'long' }) : '⚠️ Encara no ha pagat cap quota'}</span></div>
+      ${fromScan ? `<button class="p-btn main" style="width:100%;margin-top:6px" onclick="Panel.closeModal();checkin('${id}',${next ? `'${next.id}'` : 'null'})">✓ Ha vingut${next ? ` · ${esc(tr(next.className, L))} ${esc(next.time)}` : ''}</button>` : ''}
+      <div class="fld"><label>Quota</label><select id="m-plan" onchange="changePlan(this.value)"><option value="">— Sense quota triada —</option>${(client.plans || []).map(p => `<option value="${esc(p.id)}" ${p.id === m.planId ? 'selected' : ''}>${esc(tr(p.name, L))} · ${fmtPrice(p.price)}/mes</option>`).join('')}</select></div>
+      <p style="margin:12px 0 0;font-weight:800">💶 Cobrar la quota${price ? ` (${fmtPrice(price)}/mes)` : ''}</p>
+      <div class="paybtns"><button onclick="pay(1)">1 mes${price ? '<br><small>' + fmtPrice(price) + '</small>' : ''}</button><button onclick="pay(3)">3 mesos${price ? '<br><small>' + fmtPrice(price * 3) + '</small>' : ''}</button><button onclick="pay(12)">1 any${price ? '<br><small>' + fmtPrice(price * 12) + '</small>' : ''}</button></div>
+      ${pays.length ? `<p class="muted" style="margin-top:10px">Últims pagaments: ${pays.map(p => `${new Date(p.at).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short' })} · ${p.months} ${p.months === 1 ? 'mes' : 'mesos'}${p.amount ? ' · ' + fmtPrice(p.amount) : ''}`).join(' · ')}</p>` : ''}
+      <p class="muted" style="margin-top:6px">${m.visits || 0} visites${m.lastVisit ? ' · última ' + new Date(m.lastVisit).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short' }) : ''}</p>
+      <div class="p-row"><button class="p-btn bad" onclick="delMember('${id}')">Esborrar</button>${!fromScan ? `<button class="p-btn sec" onclick="Panel.closeModal();checkin('${id}',${next ? `'${next.id}'` : 'null'})">✓ Ha vingut</button>` : ''}<button class="p-btn sec" onclick="Panel.closeModal()">Tancar</button></div>`);
+  }
+  async function pay(months) {
+    const m = memberBy(__mid), plan = planOf(client, m), amount = plan ? Math.round((Number(plan.price) || 0) * months * 100) / 100 : 0;
+    const r = await act(() => Store.pay(slug, __mid, months, amount));
+    if (r) { Panel.toast(`💶 Cobrat: ara té la quota fins al ${fmtD(r.paidUntil, { day: 'numeric', month: 'long' })}`); openMember(__mid); }
+  }
+  async function changePlan(planId) { await act(() => Store.updateMember(slug, __mid, { planId: planId || null }), '✓ Quota canviada'); openMember(__mid); }
+  function delMember(id) {
+    const m = memberBy(id);
+    Panel.ask(`Esborrar ${m.name}?`, 'Se n\'esborraran el carnet i les reserves. No es pot desfer.', 'Sí, esborrar', () => act(() => Store.removeMember(slug, id), 'Soci esborrat'));
+  }
+
+  // ---------- Socis ----------
+  function viewSocis() {
+    const all = members(), ok = all.filter(m => paidOk(m)), bad = all.filter(m => !paidOk(m));
+    return `${Panel.trialBanner(Store.biz)}<h2>Socis</h2><p class="sub">Toca un soci per cobrar-li la quota o veure'n la fitxa.</p>
+      <div class="stats3"><button class="${memberFilter === 'all' ? 'on' : ''}" onclick="memberFilter='all';render()"><b>${all.length}</b><small>socis</small></button>
+        <button class="${memberFilter === 'ok' ? 'on' : ''}" onclick="memberFilter='ok';render()"><b style="color:#15803d">${ok.length}</b><small>al dia</small></button>
+        <button class="${memberFilter === 'bad' ? 'on' : ''}" onclick="memberFilter='bad';render()"><b style="color:#b91c1c">${bad.length}</b><small>pendents</small></button></div>
+      <input id="msearch" placeholder="Buscar per nom o telèfon" value="${esc(memberQuery)}" oninput="memberQuery=this.value;$('mlist').innerHTML=memberRows()" style="width:100%;font:inherit;padding:12px;border:2px solid var(--border);border-radius:12px">
+      <div id="mlist">${memberRows()}</div>`;
+  }
+  function memberRows() {
+    const q = memberQuery.trim().toLowerCase(), d = normPhone(q);
+    const list = members().filter(m => (memberFilter === 'all' || (memberFilter === 'ok' ? paidOk(m) : !paidOk(m)))
+      && (!q || (m.name || '').toLowerCase().includes(q) || (d.length >= 3 && normPhone(m.phone).includes(d)))).sort((a, b) => a.name.localeCompare(b.name, 'ca'));
+    if (!members().length) return `<div class="empty"><span>👥</span>Encara no hi ha cap soci. Posa el QR de la pestanya «QR» a recepció perquè s'apuntin.</div>`;
+    if (!list.length) return `<div class="empty"><span>🔍</span>Cap soci amb aquesta cerca.</div>`;
+    return list.map(m => { const p = planOf(client, m);
+      return `<div class="row" onclick="openMember('${m.id}')"><div class="t"><b>${esc(m.name)}</b><small>${esc(p ? tr(p.name, L) : 'Sense quota')} · ${esc(m.phone || '')}</small></div>${statusTag(m)}</div>`; }).join('');
+  }
+
+  // ---------- Classes, quotes i normes ----------
+  const uid = () => Math.random().toString(36).slice(2, 8);
+  const DAYS_ORDER = [1, 2, 3, 4, 5, 6, 0];
+  function viewClasses() {
+    if (!setupDraft) setupDraft = { classes: JSON.parse(JSON.stringify(client.classes || [])), plans: JSON.parse(JSON.stringify(client.plans || [])), rules: { ...gymRules(client) } };
+    const s = setupDraft, r = s.rules;
+    return `${Panel.trialBanner(Store.biz)}<h2>Classes i quotes</h2><p class="sub">L'horari de cada setmana, el preu de les quotes i les normes per reservar.</p>
+      <div class="box"><h3>📅 Horari setmanal</h3>
+        ${DAYS_ORDER.map(d => { const l = s.classes.map((k, i) => ({ k, i })).filter(x => Number(x.k.day) === d).sort((a, b) => a.k.time.localeCompare(b.k.time));
+          return l.length ? `<p style="margin:10px 0 2px;font-weight:800">${DAY_NAMES.ca[d]}</p>${l.map(({ k, i }) => `<div class="row" onclick="editClass(${i})"><div class="t"><b>${esc(k.time)} · ${esc(k.emoji || '')} ${esc(tr(k.name, L))}</b><small>${k.duration || 60} min · ${k.capacity || 20} places${k.coach ? ' · ' + esc(k.coach) : ''}${k.active === false ? ' · apagada' : ''}</small></div><span class="muted">✏️</span></div>`).join('')}` : ''; }).join('') || '<p class="muted">Encara no hi ha cap classe.</p>'}
+        <button class="p-btn sec" style="width:100%;margin-top:10px" onclick="editClass(-1)">＋ Nova classe</button></div>
+      <div class="box"><h3>💶 Quotes</h3>
+        ${s.plans.map((p, i) => `<div class="grid2" style="grid-template-columns:1fr 100px 40px;margin-top:8px"><input value="${esc(tr(p.name, L))}" placeholder="Ex: Quota completa" oninput="setupDraft.plans[${i}].name={ca:this.value}" style="font:inherit;padding:10px;border:2px solid var(--border);border-radius:10px">
+          <input type="number" min="0" step="0.5" value="${p.price}" aria-label="Preu al mes" oninput="setupDraft.plans[${i}].price=Math.max(0,parseFloat(this.value)||0)" style="font:inherit;padding:10px;border:2px solid var(--border);border-radius:10px">
+          <button class="p-btn bad" style="padding:0" onclick="setupDraft.plans.splice(${i},1);render()" aria-label="Esborrar">✕</button></div>`).join('')}
+        <button class="p-btn sec" style="width:100%;margin-top:10px" onclick="setupDraft.plans.push({id:uid(),name:{ca:''},price:30});render()">＋ Nova quota</button></div>
+      <div class="box"><h3>📋 Normes per reservar</h3>
+        <div class="grid2"><div class="fld"><label>Es pot reservar amb (dies d'antelació)</label><input type="number" min="1" max="60" value="${r.bookDays}" oninput="setupDraft.rules.bookDays=Math.max(1,Math.min(60,parseInt(this.value)||7))"></div>
+          <div class="fld"><label>Es pot anul·lar fins a (hores abans)</label><input type="number" min="0" max="72" value="${r.cancelHours}" oninput="setupDraft.rules.cancelHours=Math.max(0,parseInt(this.value)||0)"></div></div>
+        <p style="margin:12px 0 6px;font-weight:700">Cal tenir la quota al dia per reservar?</p>
+        <div class="seg2"><button class="${r.needPaid ? 'on' : ''}" onclick="setupDraft.rules.needPaid=true;render()">Sí</button><button class="${!r.needPaid ? 'on' : ''}" onclick="setupDraft.rules.needPaid=false;render()">No</button></div></div>
+      <button class="p-btn main" style="width:100%;padding:16px;margin-top:12px" onclick="saveSetup()">💾 Desar</button>
+      <p class="sub" style="text-align:center;margin-top:8px">Els canvis surten a l'instant a l'app dels socis.</p>`;
+  }
+  const EMOJIS = ['🏋️', '🚴', '🧘', '🤸', '💃', '💪', '🥊', '🏊', '🏃', '⚽', '🎾', '🧗', '🤾', '⛹️', '🔥', '⭐'];
+  function editClass(i) {
+    const k = i >= 0 ? setupDraft.classes[i] : { id: uid(), name: { ca: '' }, emoji: '🏋️', day: 1, time: '19:00', duration: 60, capacity: 12, coach: '', active: true };
+    window.__ci = i; window.__ck = { ...k };
+    Panel.modal(`<h3>${i >= 0 ? 'Editar classe' : 'Nova classe'}</h3>
+      <div class="fld"><label>Nom</label><input id="c-name" value="${esc(tr(k.name, L))}" placeholder="Ex: Spinning"></div>
+      <div class="fld"><label>Icona</label><div style="display:flex;flex-wrap:wrap;gap:6px">${EMOJIS.map(e => `<button type="button" style="font-size:1.4rem;width:46px;height:46px;border-radius:10px;border:2px solid ${e === k.emoji ? 'var(--brand)' : 'var(--border)'};background:#fff" onclick="__ck.emoji='${e}';this.parentNode.querySelectorAll('button').forEach(b=>b.style.borderColor='var(--border)');this.style.borderColor='var(--brand)'">${e}</button>`).join('')}</div></div>
+      <div class="grid2"><div class="fld"><label>Dia</label><select id="c-day">${DAYS_ORDER.map(d => `<option value="${d}" ${Number(k.day) === d ? 'selected' : ''}>${DAY_NAMES.ca[d]}</option>`).join('')}</select></div>
+        <div class="fld"><label>Hora</label><input id="c-time" type="time" value="${esc(k.time)}"></div></div>
+      <div class="grid2"><div class="fld"><label>Durada (min)</label><input id="c-dur" type="number" min="10" max="240" value="${k.duration || 60}"></div>
+        <div class="fld"><label>Places</label><input id="c-cap" type="number" min="1" max="500" value="${k.capacity || 12}"></div></div>
+      <div class="fld"><label>Monitor/a <small class="muted">(opcional)</small></label><input id="c-coach" value="${esc(k.coach || '')}" maxlength="40"></div>
+      <div class="seg2" style="margin-top:12px"><button id="ca1" class="${k.active !== false ? 'on' : ''}" onclick="__ck.active=true;this.classList.add('on');$('ca2').classList.remove('on')">Activa</button><button id="ca2" class="${k.active === false ? 'on' : ''}" onclick="__ck.active=false;this.classList.add('on');$('ca1').classList.remove('on')">Apagada</button></div>
+      <div class="p-row">${i >= 0 ? `<button class="p-btn bad" onclick="setupDraft.classes.splice(__ci,1);Panel.closeModal();render()">Esborrar</button>` : ''}<button class="p-btn sec" onclick="Panel.closeModal()">Tornar</button><button class="p-btn main" onclick="saveClass()">D'acord</button></div>`);
+  }
+  function saveClass() {
+    const name = $('c-name').value.trim(); if (!name) return Panel.toast('Posa el nom de la classe.');
+    const time = $('c-time').value; if (!/^\d{2}:\d{2}$/.test(time)) return Panel.toast('Posa l\'hora.');
+    const k = { ...__ck, name: { ...(typeof __ck.name === 'object' ? __ck.name : {}), ca: name, [L]: name }, day: Number($('c-day').value), time,
+      duration: Math.max(10, parseInt($('c-dur').value) || 60), capacity: Math.max(1, parseInt($('c-cap').value) || 12), coach: $('c-coach').value.trim() };
+    if (__ci >= 0) setupDraft.classes[__ci] = k; else setupDraft.classes.push(k);
+    Panel.closeModal(); render(); Panel.toast("Recorda: toca «Desar» per guardar l'horari.");
+  }
+  async function saveSetup() {
+    if (setupDraft.plans.some(p => !tr(p.name, L).trim())) return Panel.toast('Hi ha alguna quota sense nom.');
+    try { await Store.saveSetup(slug, { classes: setupDraft.classes, plans: setupDraft.plans, rules: setupDraft.rules }); } catch (_) { return Panel.toast("⚠️ No s'ha pogut desar. Revisa la connexió."); }
+    client = Store.config; setupDraft = null; Panel.toast('✓ Desat'); render();
+  }
+
+  // ---------- QR per a recepció ----------
+  function viewQR() {
+    const url = new URL(`index.html?c=${encodeURIComponent(slug)}`, location.href).href;
+    setTimeout(() => { const b = $('bigqr'); if (b && !b.dataset.done && window.QRCode) { b.dataset.done = 1; new QRCode(b, { text: url, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M }); } }, 0);
+    return `${Panel.trialBanner(Store.biz)}<h2>QR per a recepció</h2><p class="sub">Imprimeix-lo: els socis l'escanegen, es fan el carnet i ja poden reservar classes.</p>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:20px;padding:20px;text-align:center" id="poster">
+        <div style="font-size:2rem">${Brand.logo(client)}</div><h2 style="margin:6px 0">${esc(client.name)}</h2><p style="font-weight:700">💪 Fes-te soci i reserva les classes</p>
+        <div id="bigqr" style="display:inline-block;margin:14px 0"></div><p class="sub">Escaneja'l amb la càmera del mòbil</p></div>
+      <div class="p-row"><button class="p-btn sec" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(url)}').then(()=>Panel.toast('Enllaç copiat'))">Copiar l'enllaç</button><button class="p-btn main" onclick="window.print()">🖨️ Imprimir</button></div>`;
+  }
+
+  // ---------- Arrencada ----------
+  function checkNew() {
+    const ids = new Set(members().map(m => m.id));
+    if (knownIds) { const fresh = members().filter(m => !knownIds.has(m.id)); if (fresh.length) { Panel.toast(`👋 Soci nou: ${fresh[0].name}`); $('dot').hidden = tab === 'socis'; } }
+    knownIds = ids;
+  }
+  async function resetDemo() {
+    Panel.ask('Reiniciar la demo?', "Tornarà a l'estat inicial.", 'Sí, reiniciar', async () => {
+      ['members', 'bookings', 'setup', 'mine'].forEach(k => localStorage.removeItem(Store.key(slug, k)));
+      client = await Store.loadClient(slug); knownIds = null; setupDraft = null; render();
+    }, false);
+  }
+  function render() {
+    checkNew();
+    if (tab === 'socis') $('dot').hidden = true;
+    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('main').innerHTML = { avui: viewAvui, socis: viewSocis, classes: viewClasses, qr: viewQR }[tab]();
+  }
+  $('tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; if (tab !== 'classes') setupDraft = null; render(); window.scrollTo({ top: 0 }); } });
+  function start() {
+    if (Remote.isRemote(slug)) {
+      return Remote.ownerStart(slug, async biz => { await Store.attachOwner(biz); boot(Store.config); },
+        () => { $('main').innerHTML = '<p class="offline-msg"><span>🔍</span>No s\'ha trobat aquest negoci.</p>'; });
+    }
+    Store.loadClient(slug).then(boot).catch(() => { $('main').innerHTML = '<p>No s\'ha trobat aquest negoci.</p>'; });
+  }
+  function boot(c) {
+    client = c;
+    document.documentElement.style.setProperty('--brand', c.color);
+    document.querySelector('meta[name=theme-color]').content = c.color;
+    $('logo').innerHTML = Brand.logo(c); $('bname').textContent = c.name;
+    if (Store.remote) {
+      Brand.homeScreen(c, true);
+      // Editar l'app: s'obre en MODE EDITAR (tocar un text, una foto o un dibuix i canviar-lo). La resta, a «Més opcions».
+      const ed = Object.assign(document.createElement('a'), { href: 'index.html?c=' + encodeURIComponent(slug) + '&edita=1', textContent: '✏️ Editar l’app', title: 'Obre l’app en mode editar: toca un text, una foto o un dibuix per canviar-lo' });
+      // Tornar a CreaTuApp («El meu compte»), on hi ha totes les apps del negoci.
+      const home = Object.assign(document.createElement('a'), { href: '/compte/', textContent: '← CreaTuApp', title: 'Tornar a El meu compte' });
+      document.querySelector('.p-actions').prepend(home, ed);
+    }
+    document.title = 'Panell · ' + c.name;
+    $('reset-demo').hidden = !c.demoSeed;
+    $('public-link').href = `index.html?c=${encodeURIComponent(slug)}`;
+    Panel.lock({ app: 'socisgym', client: c, onUnlock: () => {
+      render();
+      const idle = () => !Panel.modalOpen() && document.activeElement?.id !== 'msearch' && tab !== 'classes';
+      Store.onChange(() => { if (idle()) render(); else checkNew(); });
+    } });
+  }
+  start();
+</script>
+</body>
+</html>

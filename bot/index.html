@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panell del bot · CreaTuApp</title>
+<meta name="theme-color" content="#7c3aed">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../apps/shared/panel.css?v=d6c4bb8">
+<style>
+  :root { --brand: #7c3aed; }
+  h2 { margin: 18px 0 4px; }
+  .box { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-top: 12px; }
+  .box h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  .tile { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px; text-align: left; }
+  .tile b { display: block; font-size: 2rem; line-height: 1.1; color: var(--brand); }
+  .tile small { color: var(--muted); font-weight: 700; }
+  button.tile { cursor: pointer; } button.tile:hover { border-color: var(--brand); }
+  .tile.warn b { color: #b45309; }
+  .ch { display: flex; align-items: center; gap: 12px; }
+  .ch .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem; background: #f4f0ff; flex: none; }
+  .ch .t { flex: 1; min-width: 0; }
+  .ch .t b { display: block; }
+  .pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 800; }
+  .pill.on { background: #dcfce7; color: #166534; } .pill.off { background: #fef3c7; color: #92400e; } .pill.never { background: #fee2e2; color: #991b1b; } .pill.always { background: #ede9fe; color: #5b21b6; }
+  .switch { position: relative; width: 54px; height: 30px; border-radius: 15px; background: #d6d3d1; flex: none; transition: .2s; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .switch.on { background: #16a34a; } .switch.on::after { left: 27px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; }
+  .chips button { padding: 8px 12px; border-radius: 999px; border: 2px solid var(--border); background: #fff; font-weight: 700; font-size: .88rem; }
+  .chips button.on { border-color: var(--brand); background: #f4f0ff; color: var(--brand); }
+  .conv { background: #fff; border: 1px solid var(--border); border-radius: 16px; margin-top: 10px; overflow: hidden; }
+  .conv summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  .conv summary::-webkit-details-marker { display: none; }
+  .conv .who { flex: 1; min-width: 0; }
+  .conv .who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conv .who small { color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conv .new { width: 10px; height: 10px; border-radius: 50%; background: #dc2626; flex: none; }
+  .msgs { padding: 4px 14px 10px; display: flex; flex-direction: column; gap: 6px; background: #faf9f7; border-top: 1px solid var(--border); }
+  .bub { max-width: 85%; padding: 8px 12px; border-radius: 14px; font-size: .94rem; line-height: 1.35; }
+  .bub small { display: block; font-size: .72rem; opacity: .7; margin-top: 2px; }
+  .bub.in { align-self: flex-start; background: #fff; border: 1px solid var(--border); }
+  .bub.bot { align-self: flex-end; background: #ede9fe; }
+  .bub.human { align-self: flex-end; background: #dcfce7; }
+  .ctrl { padding: 10px 14px 14px; border-top: 1px solid var(--border); }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { flex: 1; min-width: 110px; padding: 10px 8px; border-radius: 12px; border: 2px solid var(--border); background: #fff; font-weight: 700; font-size: .88rem; }
+  .seg button.on { border-color: var(--brand); background: #f4f0ff; color: var(--brand); }
+  .opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 2px solid var(--border); border-radius: 14px; margin-top: 8px; cursor: pointer; background: #fff; text-align: left; width: 100%; }
+  .opt.on { border-color: var(--brand); background: #faf7ff; }
+  .opt .r { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); flex: none; margin-top: 2px; }
+  .opt.on .r { border: 7px solid var(--brand); }
+  .opt b { display: block; }
+  .day { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
+  .day:first-child { border-top: 0; }
+  .day label { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .ranges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ranges input[type=time] { padding: 8px; border: 2px solid var(--border); border-radius: 10px; font: inherit; font-size: .95rem; }
+  .word { display: inline-flex; align-items: center; gap: 6px; background: #f4f0ff; color: var(--brand); border-radius: 999px; padding: 6px 6px 6px 12px; font-weight: 700; margin: 4px 4px 0 0; }
+  .word button { width: 22px; height: 22px; border-radius: 50%; background: rgba(124,58,237,.15); font-weight: 800; }
+  .in-row { display: flex; gap: 8px; margin-top: 8px; }
+  .in-row input, textarea, select.inp { flex: 1; font: inherit; padding: 12px; border: 2px solid var(--border); border-radius: 12px; background: #fff; width: 100%; }
+  .savebar { position: sticky; bottom: 84px; margin-top: 16px; background: var(--brand); color: #fff; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+  .savebar span { flex: 1; font-weight: 700; }
+  .savebar button { background: #fff; color: var(--brand); border-radius: 12px; padding: 10px 16px; font-weight: 800; }
+  .tester { background: #faf9f7; border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
+  .warnbox { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 14px; padding: 10px 12px; margin-top: 10px; font-size: .92rem; }
+</style>
+</head>
+<body class="locked">
+<header class="p-top"><div class="wrap">
+  <div class="p-brand"><div class="p-logo" id="logo">🤖</div><div><b id="bname">…</b><small>Panell del bot</small></div></div>
+  <div class="p-actions"><a href="../compte/">👤 El meu compte</a></div>
+</div></header>
+<main class="wrap" id="main"><p class="sub" style="margin-top:20px">Carregant…</p></main>
+<nav class="p-tabbar" id="tabbar">
+  <button data-tab="resum" class="on"><span>📊</span>Resum</button>
+  <button data-tab="converses"><span>💬</span>Converses<i class="dot" id="dot" hidden></i></button>
+  <button data-tab="encarrecs"><span>📒</span>Encàrrecs<i class="dot" id="ndot" hidden></i></button>
+  <button data-tab="normes"><span>⚙️</span>Normes</button>
+  <button data-tab="sap"><span>🧠</span>Què sap</button>
+  <button data-tab="connexions"><span>📲</span>Connexions</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="../apps/shared/config.js?v=d6c4bb8"></script>
+<script src="../apps/shared/remote.js?v=d6c4bb8"></script>
+<script src="../apps/shared/panel.js?v=d6c4bb8"></script>
+<script>
+  // Panell del bot: a qui respon a Instagram i WhatsApp, quan, què sap, i les converses.
+  // Tot passa per la funció meta-bot (converses, connexions) i per la configuració del negoci (normes, què sap).
+  // Noms de variables triats perquè no xoquin amb propietats d'elements dins dels onclick.
+  const slug = new URLSearchParams(location.search).get('c') || '';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const DAYS = [[1, 'Dilluns'], [2, 'Dimarts'], [3, 'Dimecres'], [4, 'Dijous'], [5, 'Divendres'], [6, 'Dissabte'], [0, 'Diumenge']];
+  const KIND = { instagram: { ico: '📸', name: 'Instagram' }, whatsapp: { ico: '💬', name: 'WhatsApp' } };
+  const SUGGEST = ['urgent', 'queixa', 'reclamació', 'persona', 'humà', 'factura', 'devolució', 'urgente', 'queja', 'reclamación'];
+  let notes = null, biz = null, tab = 'resum', st = null, stats = null, usage = null, convs = null, convFilter = 'all', convQuery = '', rulesDraft = null, dirty = false, chatLog = [];
+
+  async function meta(body) {
+    const { data, error } = await Remote.client().functions.invoke('meta-bot', { body: { slug, ...body } });
+    if (data && data.error) throw new Error(data.error);
+    if (error && !data) throw new Error('network');
+    return data;
+  }
+  const ERR = { ig_off: "La connexió amb Instagram encara s'està activant.", in_use: 'Aquest compte ja està connectat a una altra app de CreaTuApp.',
+    no_messages_permission: "Cal acceptar el permís de missatges perquè el bot pugui respondre.", bad_state: "L'enllaç ha caducat. Torna-ho a provar.",
+    ig_failed: "Instagram no ha acceptat la connexió. Revisa que el compte sigui professional.", wa_check: 'Meta no reconeix aquest número amb aquesta clau.',
+    wa_subscribe: "No s'ha pogut activar l'avís de missatges per a aquest WhatsApp.", forbidden: 'No tens permís.', not_found: "No s'ha trobat." };
+  const errText = e => ERR[e && e.message] || "No s'ha pogut fer. Torna-ho a provar d'aquí a una estona.";
+  const ago = iso => { if (!iso) return ''; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? 'ara' : m < 60 ? `fa ${m} min` : m < 1440 ? `fa ${Math.round(m / 60)} h` : `fa ${Math.round(m / 1440)} dies`; };
+  const until = iso => new Date(iso).toLocaleString('ca-ES', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const botCfg = () => (biz.config && biz.config.bot) || {};
+  const DEF = { mode: 'all', schedule: { on: false, when: 'outside', hours: { 1: [['09:00', '14:00'], ['16:00', '20:00']], 2: [['09:00', '14:00'], ['16:00', '20:00']], 3: [['09:00', '14:00'], ['16:00', '20:00']], 4: [['09:00', '14:00'], ['16:00', '20:00']], 5: [['09:00', '14:00'], ['16:00', '20:00']], 6: [['10:00', '14:00']], 0: [] } },
+    stopWords: [], notify: true, humanHours: 12 };
+  const rules = () => { const s = botCfg().social || {}; return { ...DEF, ...s, schedule: { ...DEF.schedule, ...(s.schedule || {}), hours: { ...DEF.schedule.hours, ...((s.schedule || {}).hours || {}) } } }; };
+
+  // ---------- Resum ----------
+  function rulesLine(r) {
+    const m = { all: 'respon a tothom', new: 'només a qui encara no has atès tu', selected: 'només a les converses que triïs' }[r.mode];
+    const sch = r.schedule.on ? (r.schedule.when === 'outside' ? 'només fora del teu horari' : 'només dins del teu horari') : 'a qualsevol hora';
+    return `El bot ${m}, ${sch}${r.stopWords.length ? `, i s'atura amb ${r.stopWords.length} paraules` : ''}. Si respons tu, s'aparta ${r.humanHours ? r.humanHours + ' h' : 'mai'}.`;
+  }
+  function viewResum() {
+    const chs = (st && st.channels) || [], r = rules();
+    const tot = k => Object.values((stats && stats.stats) || {}).reduce((a, x) => a + (x[k] || 0), 0);
+    return `${Panel.trialBanner(biz)}<h2>Hola! 👋</h2><p class="sub">Així va el bot de ${esc((biz.config || {}).name || '')} a Instagram i WhatsApp.</p>
+      ${chs.length ? chs.map(c => `<div class="box ch"><span class="ico">${KIND[c.kind].ico}</span><div class="t"><b>${KIND[c.kind].name} · ${esc(c.handle || '')}</b>
+          <small class="muted">${c.paused ? '⏸️ En pausa: ara respons tu' : '✅ El bot respon'}${c.last_error ? ' · ⚠️ l\'últim enviament ha fallat' : ''}</small></div>
+          <button class="switch ${c.paused ? '' : 'on'}" aria-label="Bot actiu a ${KIND[c.kind].name}" onclick="setPause('${c.kind}', ${!c.paused})"></button></div>`).join('')
+        : `<div class="box"><h3>📲 Encara no has connectat cap xarxa</h3><p class="small">Connecta l'Instagram (i aviat el WhatsApp) perquè el bot respongui els missatges.</p><button class="p-btn main" onclick="go('connexions')">Connectar</button></div>`}
+      <div class="tiles">
+        <div class="tile"><b>${tot('botToday')}</b><small>respostes del bot avui</small></div>
+        <div class="tile"><b>${tot('botWeek')}</b><small>respostes aquesta setmana</small></div>
+        <div class="tile"><b>${tot('inWeek')}</b><small>missatges rebuts (7 dies)</small></div>
+        <button class="tile ${tot('unanswered') ? 'warn' : ''}" onclick="convFilter='unanswered';go('converses')"><b>${tot('unanswered')}</b><small>converses esperant resposta ›</small></button>
+      </div>
+      <div class="box"><h3>⚙️ Ara mateix</h3><p class="small" style="margin:0">${esc(rulesLine(r))}</p><button class="linkbtn" style="margin:6px 0 0" onclick="go('normes')">Canviar les normes</button></div>
+      ${usage ? `<div class="box"><h3>📈 Aquest mes</h3><p class="small" style="margin:0">${usage.used} de 1.500 missatges inclosos (web, Instagram i WhatsApp junts)${usage.extra > 0 ? ` · ${usage.extra} d'extra comprats` : ''}.</p>
+        ${usage.down ? '<div class="warnbox">⚠️ El servei de bots està aturat temporalment. Es reactivarà en un termini d\'entre 30 minuts i 8 hores; mentrestant, no respon ningú.</div>' : ''}</div>` : ''}`;
+  }
+  async function setPause(kind, paused) {
+    try { await meta({ action: 'pause', kind, paused }); Panel.toast(paused ? '⏸️ Bot en pausa: ara respons tu' : '▶️ El bot torna a respondre'); await loadStatus(); render(); }
+    catch (e) { Panel.toast(errText(e)); }
+  }
+
+  // ---------- Converses ----------
+  function modeOf(p) {
+    if (p.mode === 'never') return ['never', '🚫 Mai el bot'];
+    if (p.paused) return ['off', '⏸️ Pausat fins ' + until(p.pausedUntil)];
+    if (p.mode === 'always') return ['always', '✅ Sempre el bot'];
+    return ['on', '🤖 Segueix les normes'];
+  }
+  function viewConverses() {
+    if (!convs) { loadConvs(); return '<h2>Converses</h2><p class="sub">Carregant…</p>'; }
+    const q = convQuery.trim().toLowerCase();
+    const list = convs.filter(p => (convFilter === 'all' || (convFilter === 'unanswered' && p.unanswered) || (convFilter === 'paused' && p.paused) || (convFilter === 'never' && p.mode === 'never') || (convFilter === 'always' && p.mode === 'always'))
+      && (!q || String(p.name || '').toLowerCase().includes(q) || p.messages.some(m => m.text.toLowerCase().includes(q))));
+    const who = { in: '', bot: '🤖 Bot', human: '🙋 Tu' };
+    return `<h2>Converses</h2><p class="sub">Els últims 30 dies. Toca una conversa per veure-la i decidir si hi respon el bot.</p>
+      <div class="chips">${[['all', 'Totes'], ['unanswered', 'Esperant resposta'], ['paused', 'Pausades'], ['always', 'Sempre el bot'], ['never', 'Mai el bot']].map(([k, l]) =>
+        `<button class="${convFilter === k ? 'on' : ''}" onclick="convFilter='${k}';render()">${l}</button>`).join('')}</div>
+      <div class="in-row"><input id="cq" placeholder="Buscar per nom o per text" value="${esc(convQuery)}" oninput="convQuery=this.value;clearTimeout(window.__cq);window.__cq=setTimeout(()=>{render();$('cq').focus();$('cq').setSelectionRange(99,99)},250)"><button class="p-btn sec" style="flex:none;min-width:0;padding:12px" onclick="convs=null;render()" aria-label="Actualitzar">🔄</button></div>
+      ${list.length ? list.map(p => { const [cls, label] = modeOf(p), key = `${p.kind}-${p.alias}`;
+        return `<details class="conv" ${window.__open === key ? 'open' : ''} ontoggle="if(this.open)window.__open='${key}'"><summary>
+          ${p.unanswered ? '<span class="new" title="Esperant resposta"></span>' : ''}<span style="font-size:1.3rem">${KIND[p.kind].ico}</span>
+          <span class="who"><b>${esc(p.name || 'Conversa ' + p.alias)}</b><small>${esc((p.messages[p.messages.length - 1] || {}).text || '')}</small></span>
+          <span style="text-align:right"><span class="pill ${cls}">${esc(label.split(' ')[0])}</span><small class="muted" style="display:block;font-size:.75rem;margin-top:3px">${esc(ago(p.lastAt))}</small></span></summary>
+          <div class="msgs">${p.messages.map(m => `<div class="bub ${m.direction}">${esc(m.text)}<small>${who[m.direction]}${who[m.direction] ? ' · ' : ''}${esc(ago(m.at))}</small></div>`).join('')}</div>
+          <div class="ctrl"><p class="small" style="margin:0 0 6px"><b>${esc(label)}</b></p>
+            <div class="seg"><button class="${p.mode === 'auto' ? 'on' : ''}" onclick="peerSet('${p.kind}',${p.alias},{mode:'auto'})">🤖 Normes generals</button>
+              <button class="${p.mode === 'always' ? 'on' : ''}" onclick="peerSet('${p.kind}',${p.alias},{mode:'always'})">✅ Sempre el bot</button>
+              <button class="${p.mode === 'never' ? 'on' : ''}" onclick="peerSet('${p.kind}',${p.alias},{mode:'never'})">🚫 Mai el bot</button></div>
+            <div class="seg" style="margin-top:6px">${p.paused ? `<button onclick="peerSet('${p.kind}',${p.alias},{hours:0})">▶️ Treure la pausa</button>`
+              : [[1, '⏸️ 1 hora'], [24, '⏸️ 24 hores'], [168, '⏸️ 7 dies']].map(([h, l]) => `<button onclick="peerSet('${p.kind}',${p.alias},{hours:${h}})">${l}</button>`).join('')}</div></div></details>`; }).join('')
+        : `<div class="empty" style="margin-top:12px"><span>💬</span>${convs.length ? 'Cap conversa amb aquest filtre.' : 'Encara no hi ha cap conversa. Quan algú t\'escrigui, sortirà aquí.'}</div>`}
+      <p class="small muted" style="margin-top:12px">🔒 No guardem el número de telèfon de ningú (només a la cita, si en demana una al mode secretària). Les converses i els noms s'esborren sols al cap de 30 dies.</p>`;
+  }
+  async function loadConvs() {
+    try { convs = (await meta({ action: 'conversations', kind: 'all', limit: 60 })).peers; } catch (_) { convs = []; Panel.toast("No s'han pogut carregar les converses."); }
+    if (tab === 'converses') render();
+    $('dot').hidden = !convs.some(p => p.unanswered); $('dot').textContent = convs.filter(p => p.unanswered).length;
+  }
+  async function peerSet(kind, alias, patch) {
+    try {
+      await meta({ action: 'peer_set', kind, alias, ...patch });
+      const p = convs.find(x => x.kind === kind && x.alias === alias);
+      if (p) { if (patch.mode) p.mode = patch.mode; if (patch.hours !== undefined) { p.paused = patch.hours > 0; p.pausedUntil = patch.hours ? new Date(Date.now() + patch.hours * 3600e3).toISOString() : null; } }
+      window.__open = `${kind}-${alias}`; render(); Panel.toast('✓ Desat');
+    } catch (e) { Panel.toast(errText(e)); }
+  }
+
+  // ---------- Encàrrecs (mode secretària) ----------
+  const NKIND = { note: '📝', cancel: '❌', booking: '📅' };
+  const CHN = { web: '🌐 Web', whatsapp: '💬 WhatsApp', instagram: '📸 Instagram' };
+  function viewEncarrecs() {
+    const sec = botCfg().secretary || {}, tanda = biz.app === 'reservafacil';
+    const box = `<div class="box"><h3>📞 Mode secretària</h3>
+      <p class="small muted" style="margin:0 0 8px">El bot, a més de respondre, ${tanda ? '<b>dona hora</b> directament a la teva agenda, ' : ''}<b>apunta encàrrecs</b> per a tu (qui era, què volia, si és urgent). Els trobes aquí mateix.</p>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="secon" ${sec.on ? 'checked' : ''} style="width:22px;height:22px"> Activar el mode secretària</label>
+      <label for="secown" class="small" style="display:block;font-weight:700;margin:10px 0 4px">Com et diu als clients («ho passo a…»)</label>
+      <input id="secown" class="inp" maxlength="40" placeholder="Per exemple: Albert" value="${esc(sec.owner || '')}">
+      <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="secsum" ${sec.summary === true ? 'checked' : ''} style="width:20px;height:20px"> També vull un resum per correu cada vespre (opcional)</label>
+      <button class="p-btn main" style="width:100%;margin-top:10px" onclick="saveSecretary(this)">💾 Desar</button></div>`;
+    if (!notes) { loadNotes(); return `<h2>Encàrrecs</h2><p class="sub">Carregant…</p>${box}`; }
+    const todo = notes.filter(n => !n.done && n.kind !== 'booking'), rest = notes.filter(n => n.done || n.kind === 'booking');
+    const card = n => `<div class="box" style="margin:8px 0;padding:12px 14px;${n.urgent && !n.done ? 'border-color:#f87171' : ''}${n.done && n.kind !== 'booking' ? ';opacity:.6' : ''}">
+        <div style="display:flex;gap:10px;align-items:flex-start"><span style="font-size:1.3rem">${n.urgent && !n.done ? '🔴' : NKIND[n.kind]}</span>
+        <div style="flex:1"><b>${esc(n.who || (n.peer_alias ? 'Conversa ' + n.peer_alias : 'Algú'))}</b><div>${esc(n.note)}</div>
+        <small class="muted">${CHN[n.channel] || ''} · ${esc(ago(n.created_at))}</small></div>
+        ${n.kind === 'booking' ? '' : `<button class="p-btn ${n.done ? 'sec' : 'main'}" style="flex:none;min-width:0;padding:8px 12px" onclick="noteDone('${n.id}', ${!n.done})">${n.done ? 'Desfer' : '✓ Fet'}</button>`}</div></div>`;
+    return `<h2>Encàrrecs</h2><p class="sub">El que la secretària ha apuntat per a tu i les cites que ha donat (últims 60 dies).</p>
+      ${todo.length ? `<h3 style="margin:14px 0 4px">📒 Per fer (${todo.length})</h3>${todo.map(card).join('')}` : `<div class="empty" style="margin-top:10px"><span>📒</span>${sec.on ? 'No tens cap encàrrec pendent.' : 'Activa el mode secretària i aquí sortiran els encàrrecs.'}</div>`}
+      ${rest.length ? `<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">📅 Cites i encàrrecs fets (${rest.length})</summary>${rest.slice(0, 60).map(card).join('')}</details>` : ''}
+      ${box}`;
+  }
+  async function loadNotes() {
+    const { data, error } = await Remote.client().from('bot_notes').select('*').eq('business_id', biz.id).order('created_at', { ascending: false }).limit(200);
+    notes = error ? [] : data;
+    const n = notes.filter(x => !x.done && x.kind !== 'booking').length;
+    $('ndot').hidden = !n; $('ndot').textContent = n;
+    if (tab === 'encarrecs') render();
+  }
+  async function noteDone(id, done) {
+    const { error } = await Remote.client().from('bot_notes').update({ done }).eq('id', id);
+    if (error) return Panel.toast("⚠️ No s'ha pogut desar.");
+    notes = notes.map(n => n.id === id ? { ...n, done } : n); render(); loadNotes();
+  }
+  async function saveSecretary(btn) {
+    btn.disabled = true;
+    try { await saveBotCfg({ secretary: { on: $('secon').checked, owner: $('secown').value.trim().slice(0, 40), summary: $('secsum').checked } }, $('secon').checked ? '📞 Mode secretària activat' : '✓ Desat'); render(); } catch (_) {}
+    btn.disabled = false;
+  }
+
+  // ---------- Normes ----------
+  function viewNormes() {
+    if (!rulesDraft) rulesDraft = JSON.parse(JSON.stringify(rules()));
+    const r = rulesDraft, sch = r.schedule;
+    const opt = (k, t, d) => `<button class="opt ${r.mode === k ? 'on' : ''}" onclick="rulesDraft.mode='${k}';markDirty()"><span class="r"></span><span><b>${t}</b><span class="small muted">${d}</span></span></button>`;
+    return `<h2>Normes del bot</h2><p class="sub">A qui respon, quan, i quan s'ha d'apartar. Val per a Instagram i WhatsApp.</p>
+      <div class="box"><h3>👥 A qui respon</h3>
+        ${opt('all', 'A tothom', "Menys a les converses que hagis marcat «Mai el bot».")}
+        ${opt('new', 'Només a qui encara no has atès tu', "Si algun cop has respost tu una conversa, aquella persona la portes tu. Els nous, el bot.")}
+        ${opt('selected', 'Només a les converses que triï', "El bot no respon a ningú, excepte a les que marquis «Sempre el bot» a Converses.")}</div>
+      <div class="box"><h3>🕘 Quan respon</h3>
+        <div class="seg"><button class="${!sch.on ? 'on' : ''}" onclick="rulesDraft.schedule.on=false;markDirty()">A qualsevol hora</button>
+          <button class="${sch.on && sch.when === 'outside' ? 'on' : ''}" onclick="rulesDraft.schedule.on=true;rulesDraft.schedule.when='outside';markDirty()">Quan no hi som</button>
+          <button class="${sch.on && sch.when === 'inside' ? 'on' : ''}" onclick="rulesDraft.schedule.on=true;rulesDraft.schedule.when='inside';markDirty()">Només en aquest horari</button></div>
+        ${sch.on ? `<p class="small muted" style="margin:10px 0 4px">${sch.when === 'outside' ? "Posa el vostre horari d'atenció: el bot respondrà <b>fora</b> d'aquestes hores (nits, dies tancats…)." : 'El bot respondrà <b>només</b> dins d\'aquestes hores.'} Hora d'Espanya.</p>
+          ${DAYS.map(([d, n]) => { const rs = sch.hours[d] || [];
+            return `<div class="day"><label><input type="checkbox" ${rs.length ? 'checked' : ''} onchange="rulesDraft.schedule.hours[${d}]=this.checked?[['09:00','14:00']]:[];markDirty()"> ${n}</label>
+              <div class="ranges">${rs.length ? rs.map((x, i) => `<input type="time" value="${x[0]}" aria-label="${n}: des de" oninput="rulesDraft.schedule.hours[${d}][${i}][0]=this.value;dirtyOnly()"> – <input type="time" value="${x[1]}" aria-label="${n}: fins a" oninput="rulesDraft.schedule.hours[${d}][${i}][1]=this.value;dirtyOnly()">
+                ${i ? `<button class="linkbtn" onclick="rulesDraft.schedule.hours[${d}].splice(${i},1);markDirty()">treure</button>` : ''}`).join(' ') + (rs.length < 2 ? ` <button class="linkbtn" onclick="rulesDraft.schedule.hours[${d}].push(['16:00','20:00']);markDirty()">+ franja</button>` : '')
+                : `<span class="small muted">${sch.when === 'outside' ? 'Tancat: el bot respon tot el dia' : 'El bot no respon'}</span>`}</div></div>`; }).join('')}` : ''}</div>
+      <div class="box"><h3>🙋 Quan respons tu</h3><p class="small muted" style="margin:0 0 8px">Si contestes una conversa des de l'app d'Instagram o de WhatsApp Business, el bot s'aparta d'aquella conversa durant…</p>
+        <select class="inp" onchange="rulesDraft.humanHours=+this.value;markDirty()">${[[1, '1 hora'], [4, '4 hores'], [12, '12 hores'], [24, '1 dia'], [72, '3 dies'], [168, '7 dies'], [0, 'No s\'aparta (no recomanat)']].map(([v, l]) => `<option value="${v}" ${r.humanHours === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="box"><h3>🛑 Paraules que aturen el bot</h3><p class="small muted" style="margin:0 0 6px">Si un missatge porta alguna d'aquestes paraules, el bot no respon i, si vols, t'avisa per correu perquè ho facis tu.</p>
+        <div>${r.stopWords.map((w, i) => `<span class="word">${esc(w)}<button aria-label="Treure ${esc(w)}" onclick="rulesDraft.stopWords.splice(${i},1);markDirty()">×</button></span>`).join('') || '<span class="small muted">Encara no n\'hi ha cap.</span>'}</div>
+        <div class="in-row"><input id="sw" placeholder="Escriu una paraula i toca Afegir" maxlength="40" onkeydown="if(event.key==='Enter')addWord()"><button class="p-btn main" style="flex:none;min-width:0;padding:12px 16px" onclick="addWord()">Afegir</button></div>
+        <p class="small" style="margin:8px 0 0">Idees: ${SUGGEST.filter(w => !r.stopWords.includes(w)).slice(0, 8).map(w => `<button class="linkbtn" onclick="rulesDraft.stopWords.push('${w}');markDirty()">${w}</button>`).join(' ')}</p>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700"><input type="checkbox" ${r.notify ? 'checked' : ''} onchange="rulesDraft.notify=this.checked;markDirty()" style="width:20px;height:20px"> Avisa'm per correu quan passi</label></div>
+      ${dirty ? '<div class="savebar"><span>Tens canvis sense desar</span><button onclick="rulesDraft=null;dirty=false;render()" style="background:transparent;color:#fff">Desfer</button><button onclick="saveRules()">💾 Desar</button></div>' : ''}`;
+  }
+  function markDirty() { dirty = true; render(); }
+  function dirtyOnly() { if (!dirty) { dirty = true; render(); } }
+  function addWord() {
+    const w = $('sw').value.trim().toLowerCase();
+    if (w.length < 2) return Panel.toast('Escriu com a mínim 2 lletres.');
+    if (!rulesDraft.stopWords.includes(w)) rulesDraft.stopWords.push(w);
+    markDirty(); setTimeout(() => $('sw') && $('sw').focus(), 0);
+  }
+  async function saveRules() {
+    const r = rulesDraft;
+    for (const d of Object.keys(r.schedule.hours)) for (const [a, b] of r.schedule.hours[d]) if (!a || !b || a >= b) return Panel.toast("Hi ha alguna franja on l'hora d'inici és més tard que la del final.");
+    if (r.schedule.on && !Object.values(r.schedule.hours).some(x => x.length)) return Panel.toast("Posa com a mínim un dia amb horari, o tria «A qualsevol hora».");
+    const social = { mode: r.mode, schedule: r.schedule, stopWords: r.stopWords.slice(0, 50), notify: r.notify, humanHours: r.humanHours };
+    await saveBotCfg({ social }, '✓ Normes desades');
+    rulesDraft = null; dirty = false; render();
+  }
+  async function saveBotCfg(patch, okMsg) {
+    try { biz.config = await Remote.patchConfig(biz.id, { bot: { ...botCfg(), ...patch } }); Panel.toast(okMsg); }
+    catch (_) { Panel.toast("⚠️ No s'ha pogut desar. Revisa la connexió."); throw new Error('save'); }
+  }
+
+  // ---------- Què sap ----------
+  function viewSap() {
+    const b = botCfg(), solo = biz.app === 'xatbot';
+    return `<h2>Què sap el bot</h2><p class="sub">El que li expliquis aquí és el que farà servir per respondre, a la web, a Instagram i a WhatsApp.</p>
+      <div class="box">${solo ? `<label style="display:flex;align-items:flex-start;gap:10px;font-weight:700;margin-bottom:10px"><input type="checkbox" id="sp" ${b.personal ? 'checked' : ''} style="width:22px;height:22px;flex:none"> <span>És per a mi (ús personal), no per a un negoci<br><small class="muted" style="font-weight:400">Respon en nom teu sense fer-se passar per tu: el que no sàpiga, dirà que ja ho respondràs tu.</small></span></label>` : ''}
+        <label for="si" style="font-weight:700">${solo ? 'Explica-li el que ha de saber' : "Què ha de saber a més del que ja surt a l'app"}</label>
+        <p class="small muted" style="margin:4px 0 6px">Horaris, preus, adreça, com reservar, preguntes freqüents… Escriu-ho com ho explicaries a algú nou.</p>
+        <textarea id="si" rows="10" maxlength="6000">${esc(b.info || '')}</textarea>
+        <button class="p-btn main" style="width:100%;margin-top:10px" onclick="saveInfo(this)">💾 Desar</button></div>
+      <div class="box"><h3>🧪 Prova'l</h3><p class="small muted" style="margin:0 0 8px">Escriu com si fossis un client (compta com a missatge del mes).</p>
+        <div class="tester" id="tlog">${chatLog.length ? chatLog.map(m => `<div class="bub ${m.role === 'user' ? 'in' : 'bot'}">${esc(m.text)}</div>`).join('') : '<span class="small muted">Per exemple: «A quina hora obriu dissabte?»</span>'}</div>
+        <div class="in-row"><input id="tq" placeholder="Escriu un missatge…" maxlength="600" onkeydown="if(event.key==='Enter')tryBot()"><button class="p-btn main" style="flex:none;min-width:0;padding:12px 16px" onclick="tryBot()">Enviar</button></div></div>`;
+  }
+  async function saveInfo(btn) {
+    btn.disabled = true;
+    const patch = { info: $('si').value.trim().slice(0, 6000) };
+    if ($('sp')) patch.personal = $('sp').checked;
+    if (biz.app === 'xatbot') patch.enabled = true;
+    try { await saveBotCfg(patch, '✓ Desat'); } catch (_) {}
+    btn.disabled = false;
+  }
+  async function tryBot() {
+    const t = $('tq').value.trim(); if (!t) return;
+    chatLog.push({ role: 'user', text: t }); render(); $('tq').value = '';
+    try {
+      const { data } = await Remote.client().functions.invoke('bot-chat', { body: { slug, lang: 'ca', messages: chatLog.slice(-12) } });
+      chatLog.push({ role: 'assistant', text: data && data.reply ? data.reply : (data && data.error === 'off' ? "(El bot no està actiu: desa primer el que ha de saber, o activa'l a la teva app.)" : '(Ara mateix no pot respondre. Torna-ho a provar.)') });
+    } catch (_) { chatLog.push({ role: 'assistant', text: '(Ara mateix no pot respondre. Torna-ho a provar.)' }); }
+    render(); const l = $('tlog'); if (l) l.scrollTop = l.scrollHeight; $('tq') && $('tq').focus();
+  }
+
+  // ---------- Connexions ----------
+  function viewConnexions() {
+    const chs = (st && st.channels) || [], ig = chs.find(c => c.kind === 'instagram'), wa = chs.find(c => c.kind === 'whatsapp');
+    const on = (c) => `<div class="ch"><span class="ico">${KIND[c.kind].ico}</span><div class="t"><b>${KIND[c.kind].name} · ${esc(c.handle || '')}</b><small class="muted">Connectat ${esc(ago(c.created_at))}${c.kind === 'instagram' && c.token_expires_at ? ' · la connexió es renova sola' : ''}</small></div></div>
+      ${c.last_error ? `<div class="warnbox">⚠️ L'últim enviament ha fallat (${esc(ago(c.last_error_at))}). Si continua passant, desconnecta i torna a connectar.</div>` : ''}
+      <div class="p-row"><button class="p-btn sec" onclick="setPause('${c.kind}', ${!c.paused})">${c.paused ? '▶️ Reprendre el bot' : '⏸️ Pausar el bot'}</button><button class="p-btn bad" onclick="disconnect('${c.kind}')">Desconnectar</button></div>`;
+    return `<h2>Connexions</h2><p class="sub">On respon el bot. Pots desconnectar quan vulguis: el teu compte queda exactament com estava.</p>
+      <div class="box">${ig ? on(ig) : `<h3>📸 Instagram</h3>
+        <ul class="small" style="margin:0 0 8px;padding-left:18px;line-height:1.5">
+          <li>El teu Instagram ha de ser <b>professional</b> (Empresa o Creador). Si és personal: Configuració → Tipus de compte i eines → Canviar a compte professional. És gratis i es pot desfer.</li>
+          <li><b>No perds res:</b> els missatges continuen a l'app d'Instagram i hi pots respondre quan vulguis.</li>
+          <li>El bot <b>només respon a qui t'escriu</b>. Si respons tu, s'aparta d'aquella conversa (ho tries a «Normes»).</li>
+          <li>Pots pausar-lo o desconnectar-lo quan vulguis.</li></ul>
+        ${st && st.igReady ? `<label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><input type="checkbox" onchange="$('igb').disabled=!this.checked" style="width:20px;height:20px;flex:none"> Ho he llegit i el meu Instagram ja és professional.</label>
+          <button class="p-btn main" id="igb" disabled onclick="connectIg(this)">Connectar Instagram</button>` : '<p class="small muted">🔧 Ho estem activant: molt aviat el podràs connectar des d\'aquí.</p>'}`}</div>
+      <div class="box">${wa ? on(wa) : `<h3>💬 WhatsApp</h3>
+        <p class="small" style="margin:0">Molt aviat. Necessitaràs l'app <b>WhatsApp Business</b> (gratis): si ara fas servir el WhatsApp normal, s'hi pot passar <b>amb el mateix número i sense perdre els xats</b>, i continuaràs fent-la servir al mòbil com sempre.</p>
+        ${st && st.admin ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">🔧 Connectar un número de proves (només administradors)</summary>
+          <div class="warnbox">⚠️ Només un número de proves o el número de prova de Meta: un número connectat així a l'API deixa de funcionar a l'app normal de WhatsApp.</div>
+          <div class="in-row"><input id="wpid" placeholder="Phone number ID"></div><div class="in-row"><input id="wwaba" placeholder="WhatsApp Business Account ID (opcional)"></div>
+          <div class="in-row"><input id="wtok" type="password" autocomplete="off" placeholder="Clau d'accés (token)"></div>
+          <button class="p-btn main" style="width:100%;margin-top:8px" onclick="connectWa(this)">Connectar el número</button></details>` : ''}`}</div>`;
+  }
+  async function connectIg(btn) {
+    btn.disabled = true; btn.textContent = 'Obrint Instagram…';
+    try { try { sessionStorage.setItem('creatuapp:igback', location.href); } catch (_) {} const d = await meta({ action: 'ig_start' }); location.assign(d.url); }
+    catch (e) { btn.disabled = false; btn.textContent = 'Connectar Instagram'; Panel.toast(errText(e)); }
+  }
+  async function connectWa(btn) {
+    btn.disabled = true;
+    try { const d = await meta({ action: 'wa_manual', phone_number_id: $('wpid').value, waba_id: $('wwaba').value, token: $('wtok').value }); Panel.toast('✅ WhatsApp connectat: ' + d.handle); await loadStatus(); render(); }
+    catch (e) { btn.disabled = false; Panel.toast(errText(e)); }
+  }
+  function disconnect(kind) {
+    Panel.ask(`Desconnectar ${kind === 'instagram' ? "l'Instagram" : 'el WhatsApp'}?`,
+      `El bot deixarà de respondre. El teu compte queda exactament com estava, amb tots els missatges.${kind === 'instagram' ? " Si vols, també pots treure el permís a Instagram: Configuració → Apps i llocs web." : ''}`,
+      'Sí, desconnectar', async () => { try { await meta({ action: 'disconnect', kind }); Panel.toast('Desconnectat'); await loadStatus(); render(); } catch (e) { Panel.toast(errText(e)); } });
+  }
+
+  // ---------- Arrencada ----------
+  function go(t) { tab = t; render(); window.scrollTo({ top: 0 }); }
+  function render() {
+    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    const keep = document.activeElement && document.activeElement.id;
+    $('main').innerHTML = { resum: viewResum, converses: viewConverses, encarrecs: viewEncarrecs, normes: viewNormes, sap: viewSap, connexions: viewConnexions }[tab]();
+    if (keep && ['sw'].includes(keep) && $(keep)) $(keep).focus();
+  }
+  $('tabbar').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (tab === 'normes' && dirty && b.dataset.tab !== 'normes' && !confirm('Tens canvis a les normes sense desar. Vols sortir igualment?')) return;
+    if (b.dataset.tab !== 'normes') { rulesDraft = null; dirty = false; }
+    go(b.dataset.tab);
+  });
+  async function loadStatus() {
+    try { st = await meta({ action: 'status' }); } catch (_) { st = { channels: [] }; }
+    try { stats = await meta({ action: 'stats' }); } catch (_) { stats = null; }
+    try { usage = await Remote.rpc('bot_status', { p_business: biz.id }); } catch (_) { usage = null; }
+  }
+  async function boot(b) {
+    biz = b;
+    const c = b.config || {};
+    if (b.app !== 'xatbot' && !(c.bot && c.bot.enabled)) {
+      $('main').innerHTML = `<div class="empty" style="margin-top:20px"><span>🤖</span>El XatBot no està activat en aquesta app. Activa'l des d'«El meu compte» → «🤖 XatBot».<br><br><a class="p-btn main" style="display:inline-block;text-decoration:none" href="../compte/">Anar al meu compte</a></div>`;
+      document.body.classList.remove('locked'); return;
+    }
+    if (c.color) { document.documentElement.style.setProperty('--brand', c.color); document.querySelector('meta[name=theme-color]').content = c.color; }
+    $('logo').innerHTML = Brand.logo(c); $('bname').textContent = c.name || slug;
+    document.title = 'Bot · ' + (c.name || slug);
+    document.body.classList.remove('locked');
+    await loadStatus();
+    render();
+    loadConvs();
+    loadNotes();
+  }
+  if (!slug) $('main').innerHTML = '<p class="sub" style="margin-top:20px">Obre el panell des d\'«El meu compte».</p>';
+  else Remote.ownerStart(slug, boot, () => { $('main').innerHTML = '<p class="sub" style="margin-top:20px">🔍 No s\'ha trobat aquest bot.</p>'; });
+</script>
+</body>
+</html>
