@@ -1,0 +1,21 @@
+{
+  "name": "Cafeteria La Plaça",
+  "tagline": { "ca": "Cafè i pastissos casolans · Vic", "es": "Café y pasteles caseros · Vic" },
+  "adminPinHash": "7a5c4f6af070461220372fce94c28807372e381a7ed24651725c8f129fc6ae3e",
+  "logo": "☕",
+  "color": "#0f766e",
+  "cover": "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=70",
+  "address": "Plaça Major, 7 · Vic",
+  "languages": ["ca", "es"],
+  "demoSeed": true,
+  "points": { "mode": "visit", "perVisit": 1, "perEuro": 1, "welcome": 1 },
+  "rewards": [
+    { "id": "r1", "emoji": "☕", "name": { "ca": "Cafè gratis", "es": "Café gratis" }, "points": 5, "active": true },
+    { "id": "r2", "emoji": "🥐", "name": { "ca": "Esmorzar complet", "es": "Desayuno completo" }, "points": 10, "active": true },
+    { "id": "r3", "emoji": "🎂", "name": { "ca": "Pastís sencer", "es": "Pastel entero" }, "points": 25, "active": true }
+  ],
+  "coupons": [
+    { "id": "k1", "emoji": "🍰", "title": { "ca": "2×1 en pastissos", "es": "2×1 en pasteles" }, "desc": { "ca": "Cada dimecres a la tarda.", "es": "Cada miércoles por la tarde." }, "until": null, "once": false, "active": true },
+    { "id": "k2", "emoji": "🎁", "title": { "ca": "-10% el dia del teu aniversari", "es": "-10% el día de tu cumpleaños" }, "desc": { "ca": "Ensenya el DNI a la caixa.", "es": "Enseña el DNI en caja." }, "until": null, "once": true, "active": true }
+  ]
+}

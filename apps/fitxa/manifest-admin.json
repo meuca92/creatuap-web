@@ -1,0 +1,8 @@
+{
+  "name": "Panell de fitxar",
+  "short_name": "Panell",
+  "display": "standalone",
+  "background_color": "#eff6ff",
+  "theme_color": "#1d4ed8",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

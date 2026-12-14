@@ -1,0 +1,30 @@
+{
+  "name": "Queviures Cal Pons",
+  "tagline": { "ca": "Botiga de barri · Vic", "es": "Tienda de barrio · Vic" },
+  "adminPinHash": "7a5c4f6af070461220372fce94c28807372e381a7ed24651725c8f129fc6ae3e",
+  "logo": "📦",
+  "color": "#475569",
+  "languages": ["ca"],
+  "demoSeed": true,
+  "stockSeed": {
+    "suppliers": [
+      { "id": "s1", "name": "Distribucions Osona", "phone": "+34 600 000 001", "email": "comandes@exemple.cat" },
+      { "id": "s2", "name": "Formatges del Lluçanès", "phone": "+34 600 000 002", "email": null },
+      { "id": "s3", "name": "Begudes Plana", "phone": null, "email": "pedidos@exemple.cat" }
+    ],
+    "items": [
+      { "id": "i1", "name": "Llet sencera 1 L", "barcode": "8410000000017", "unit": "u.", "stock": 18, "min": 12, "cost": 0.85, "supplierId": "s1", "cat": "Làctics" },
+      { "id": "i2", "name": "Iogurt natural (pack 4)", "barcode": "8410000000024", "unit": "u.", "stock": 4, "min": 6, "cost": 1.6, "supplierId": "s1", "cat": "Làctics" },
+      { "id": "i3", "name": "Formatge de cabra", "barcode": "8410000000031", "unit": "kg", "stock": 1.2, "min": 2, "cost": 14.5, "supplierId": "s2", "cat": "Làctics" },
+      { "id": "i4", "name": "Oli d'oliva verge extra 1 L", "barcode": "8410000000048", "unit": "u.", "stock": 9, "min": 6, "cost": 7.2, "supplierId": "s1", "cat": "Rebost" },
+      { "id": "i5", "name": "Arròs bomba 1 kg", "barcode": "8410000000055", "unit": "u.", "stock": 0, "min": 5, "cost": 2.9, "supplierId": "s1", "cat": "Rebost" },
+      { "id": "i6", "name": "Pa de pagès", "barcode": null, "unit": "u.", "stock": 14, "min": 8, "cost": 1.1, "supplierId": null, "cat": "Forn" },
+      { "id": "i7", "name": "Aigua 1,5 L", "barcode": "8410000000062", "unit": "u.", "stock": 36, "min": 24, "cost": 0.3, "supplierId": "s3", "cat": "Begudes" },
+      { "id": "i8", "name": "Cervesa (pack 6)", "barcode": "8410000000079", "unit": "u.", "stock": 3, "min": 6, "cost": 4.1, "supplierId": "s3", "cat": "Begudes" },
+      { "id": "i9", "name": "Cafè molt 250 g", "barcode": "8410000000086", "unit": "u.", "stock": 11, "min": 4, "cost": 3.4, "supplierId": "s1", "cat": "Rebost" }
+    ],
+    "orders": [
+      { "id": "o1", "num": 1, "at": 1764500000000, "supplierId": "s3", "status": "rebuda", "receivedAt": 1764600000000, "lines": [{ "item": "i7", "name": "Aigua 1,5 L", "unit": "u.", "qty": 24 }] }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "StockControl",
+  "short_name": "Estoc",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#475569",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
